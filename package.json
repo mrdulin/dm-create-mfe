@@ -1,0 +1,44 @@
+{
+  "name": "@d-matrix/create-mfe",
+  "version": "0.1.0",
+  "description": "dm-web 微前端子应用脚手架",
+  "bin": {
+    "create-mfe": "bin/create-mfe.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "scripts",
+    "templates",
+    "README.md",
+    "CONTEXT.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test test/cli.test.js test/render.test.js test/template.test.js",
+    "smoke:full": "node scripts/smoke-full.js",
+    "changeset": "changeset",
+    "version:packages": "changeset version",
+    "release": "dotenvx run -f .env -- node scripts/check-token.js && dotenvx run -f .env -- changeset publish"
+  },
+  "dependencies": {
+    "@clack/prompts": "0.11.0",
+    "minimist": "1.2.8",
+    "picocolors": "1.1.1"
+  },
+  "devDependencies": {
+    "@changesets/cli": "2.27.0",
+    "@dotenvx/dotenvx": "2.38.2"
+  },
+  "engines": {
+    "node": ">=18.19"
+  },
+  "packageManager": "pnpm@8.6.5",
+  "volta": {
+    "node": "18.20.8",
+    "pnpm": "8.6.5"
+  },
+  "license": "UNLICENSED"
+}

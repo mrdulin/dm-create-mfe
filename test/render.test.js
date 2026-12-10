@@ -1,0 +1,46 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { replacePlaceholders, copyTemplate } = require('../src/render');
+
+test('替换三个应用身份参数占位符', () => {
+  const text = '{{projectName}} / {{mfName}} / {{displayName}}';
+  const result = replacePlaceholders(text, {
+    projectName: 'dm-mfe-demo',
+    mfName: 'mfeDemo',
+    displayName: 'Demo Module',
+  });
+  assert.equal(result, 'dm-mfe-demo / mfeDemo / Demo Module');
+});
+
+test('未提供的占位符保持原样，便于发现漏传', () => {
+  assert.equal(replacePlaceholders('{{mfName}}', {}), '{{mfName}}');
+});
+
+test('复制模板时替换文件名与内容中的占位符', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'create-mfe-render-'));
+  const templateRoot = path.join(root, 'templates');
+  const targetRoot = path.join(root, 'target');
+  fs.mkdirSync(path.join(templateRoot, 'src', '{{mfName}}'), { recursive: true });
+  fs.writeFileSync(path.join(templateRoot, 'npmrc'), 'registry=npmrc');
+  fs.writeFileSync(path.join(templateRoot, 'gitignore'), 'node_modules');
+  fs.writeFileSync(path.join(templateRoot, 'package.json'), '{"name":"{{projectName}}"}');
+  fs.writeFileSync(path.join(templateRoot, 'src', '{{mfName}}', 'index.ts'), 'export const name = "{{displayName}}";');
+  fs.mkdirSync(targetRoot);
+
+  copyTemplate(templateRoot, targetRoot, {
+    projectName: 'dm-mfe-demo',
+    mfName: 'mfeDemo',
+    displayName: 'Demo',
+  });
+
+  assert.equal(fs.readFileSync(path.join(targetRoot, '.npmrc'), 'utf8'), 'registry=npmrc');
+  assert.equal(fs.readFileSync(path.join(targetRoot, '.gitignore'), 'utf8'), 'node_modules');
+  assert.equal(fs.readFileSync(path.join(targetRoot, 'package.json'), 'utf8'), '{"name":"dm-mfe-demo"}');
+  assert.equal(
+    fs.readFileSync(path.join(targetRoot, 'src', 'mfeDemo', 'index.ts'), 'utf8'),
+    'export const name = "Demo";'
+  );
+});

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{displayName}} MFE</title>
+    <script>
+      // 请求签名依赖全局 VERSION；宿主 index.html 同样在应用启动前注入该变量。
+      // 与宿主保持同一构建期占位字面量，生产由 postbuild 替换。
+      VERSION = "VERSION_OVERRIDE";
+      CONFIG_ENV = "<%= CONFIG_ENV %>";
+      SUBPATH = "";
+
+      // 主题样式按 html 属性分叉，必须与宿主 Root.tsx 的默认值一致，否则组件样式会落在另一套主题。
+      document.documentElement.setAttribute("theme", "dark");
+      document.documentElement.setAttribute("dmuiv4-theme", "dark");
+    </script>
+  </head>
+  <body style="background: #212329">
+    <div id="root" style="height: 100%"></div>
+  </body>
+</html>

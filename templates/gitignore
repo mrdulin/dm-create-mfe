@@ -1,0 +1,62 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage (vitest / istanbul / nyc)
+coverage
+.nyc_output
+
+# Dependency directories
+node_modules/
+jspm_packages/
+.pnpm-store
+
+# Build output
+dist/
+/**/dist
+build/Release
+
+# Caches and package artifacts
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+
+# dotenv environment variables files
+.env
+.env.local
+.env.*.local
+
+# Editor / IDE / OS files
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Git worktrees
+.worktrees/
+
+# AI tools local state
+.ace-tool/
+.claude/settings.local.json
+.codex
+.trae
+.omo
+.codebuddy
+
+# Module Federation generated diagnostics
+.mf/
+
+# 本地开发用的自签证书（含私钥，禁止提交）
+certs/
