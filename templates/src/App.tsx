@@ -1,4 +1,5 @@
 import React from "react";
+import type { History } from "history";
 import "tailwindcss/tailwind.css";
 import { ConfigProvider as DmuiConfigProvider } from "@dm/dmui-v4";
 import { Provider } from "react-redux";
@@ -21,10 +22,12 @@ export type AppProps = {
   /** 宿主主 runtime 的 store，与写权限的 store 必须是同一个实例。 */
   store: HostStoreModule["store"];
   injectReducer: HostStoreModule["injectReducer"];
+  /** 宿主 history 单例：子应用路由与宿主共用同一份 location。 */
+  history: History;
 };
 
 const App: React.FC<AppProps> = (props) => {
-  const { store, injectReducer } = props;
+  const { store, injectReducer, history } = props;
   // 宿主 store 首次挂载时可能尚未注册 slice，需在渲染前同步注入。slice 生命周期归宿主页签管理：
   // 仅切换路由而卸载子应用时不能移除 slice，否则宿主 closeTab 之前状态就被清掉。
   injectReducer(ReducerKey.Placeholder, reducer);
@@ -39,7 +42,7 @@ const App: React.FC<AppProps> = (props) => {
           renderEmpty={() => <Empty />}
           getPopupContainer={getAnchorContainer}
         >
-          <Page />
+          <Page history={history} />
         </DmuiConfigProvider>
       </Provider>
     </div>

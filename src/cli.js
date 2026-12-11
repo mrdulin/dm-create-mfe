@@ -26,18 +26,24 @@ function deriveDisplayName(projectName) {
   return splitWords(projectName.replace(/^dm-mfe-/, '')).join(' ');
 }
 
-// 项目名、mfName、displayName 总是一起产出，集中构造避免三处重复拼装。
+// 应用身份与路由前缀总是一起产出，集中构造避免四处重复拼装。
 function createParams(projectName, overrides = {}) {
   return {
     projectName,
     mfName: overrides.mfName ?? deriveMfName(projectName),
     displayName: overrides.displayName ?? deriveDisplayName(projectName),
+    routeBase: overrides.routeBase ?? '/demo',
   };
 }
 
 // npm 包名约束：小写字母、数字与连字符，不能以点或下划线开头。
 function isValidProjectName(value) {
   return /^[a-z0-9][a-z0-9-]*$/.test(value);
+}
+
+// 路由前缀直接替换进模板的字符串字面量，路径段只允许字母、数字、下划线与连字符。
+function isValidRouteBase(value) {
+  return typeof value === 'string' && /^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(value);
 }
 
 function parseArgs(argv) {
@@ -47,7 +53,7 @@ function parseArgs(argv) {
   });
   // 只暴露脚手架认识的开关，未知 flag 不进入后续逻辑（如旧版 --force 不再生效）。
   for (const key of Object.keys(parsed)) {
-    if (!['_', 'yes', 'y', 'install'].includes(key)) delete parsed[key];
+    if (!['_', 'yes', 'y', 'install', 'route-base'].includes(key)) delete parsed[key];
   }
   return parsed;
 }
@@ -84,7 +90,12 @@ async function collectParams(args, prompts) {
     throw new Error(`非法项目名: ${projectName}（仅允许小写字母、数字与连字符，且以字母或数字开头）`);
   }
 
-  const defaults = createParams(projectName);
+  const routeBase = args['route-base'] ?? '/demo';
+  if (!isValidRouteBase(routeBase)) {
+    throw new Error(`非法路由前缀: ${routeBase}（路径段只允许字母、数字、下划线与连字符）`);
+  }
+
+  const defaults = createParams(projectName, { routeBase });
   if (args.yes) return defaults;
 
   const mfName = ensureNotCancelled(
@@ -148,5 +159,6 @@ module.exports = {
   deriveMfName,
   deriveDisplayName,
   isValidProjectName,
+  isValidRouteBase,
   isDirectoryNonEmpty,
 };

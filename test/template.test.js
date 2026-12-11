@@ -60,7 +60,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     });
   for (const file of walk(target)) {
     const content = fs.readFileSync(file, 'utf8');
-    for (const key of ['projectName', 'mfName', 'displayName']) {
+    for (const key of ['projectName', 'mfName', 'displayName', 'routeBase']) {
       assert.equal(content.includes(`{{${key}}}`), false, `${file} 残留占位符 ${key}`);
     }
   }
@@ -75,10 +75,12 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     '@dm/dmui-v4',
     '@module-federation/bridge-react',
     'antdV4',
+    'history',
     'lodash-es',
     'react',
     'react-dom',
     'react-redux',
+    'react-router-dom',
     'redux',
   ]);
   for (const dep of ['antd', 'react-dnd', 'react-dnd-html5-backend', 'react-i18next', 'react-resizable', 'react-resize-detector', 'styled-components', 'i18next', 'echarts', 'lodash', 'ahooks', '@reduxjs/toolkit']) {
@@ -91,9 +93,12 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     '@dm/dmui-v4': '1.4.6',
     '@module-federation/bridge-react': '2.9.0',
     'antdV4': 'npm:antd@4.24.16',
+    'history': '4.10.1',
     'react': '16.14.0',
     'react-dom': '16.14.0',
     'react-redux': '7.2.1',
+    'react-router-dom': '5.1.2',
+    '@types/react-router-dom': '5.1.2',
     'redux': '4.1.1',
     '@d-matrix/mf-preset': '0.6.0',
     '@rspack/cli': '1.7.12',
@@ -122,6 +127,19 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.match(app, /antdV4\/lib\/locale-provider\/zh_CN/);
   const standalone = fs.readFileSync(path.join(target, 'src', 'standalone.tsx'), 'utf8');
   assert.equal(standalone.includes('antd/dist/antd.css'), false);
+
+  assert.match(app, /history=\{history\}/);
+  assert.match(standalone, /createHashHistory\(\)/);
+  const page = fs.readFileSync(path.join(target, 'src', 'Page.tsx'), 'utf8');
+  assert.match(page, /<Router history=\{history\}>/);
+  assert.match(page, /path="\/demo\/example"/);
+  assert.match(page, /path="\/demo\/example\/detail"/);
+  assert.equal((page.match(/<Link/g) || []).length >= 2, true);
+  const readme = fs.readFileSync(path.join(target, 'README.md'), 'utf8');
+  assert.equal(readme.includes('零路由'), false);
+  assert.match(readme, /updateTab/);
+  const context = fs.readFileSync(path.join(target, 'CONTEXT.md'), 'utf8');
+  assert.match(context, /子应用路由/);
 
   const tailwind = fs.readFileSync(path.join(target, 'tailwind.config.js'), 'utf8');
   assert.match(tailwind, /important: "\.mfeVerify"/);

@@ -15,3 +15,12 @@ _Avoid_: 样式前缀、全局 reset
 
 **构建身份配置**：`rspack.config.js` 中的 `DEV_HOSTS`、`uniqueName`，由脚手架写入且不在运行时参数化，区分同一宿主下的不同子应用。`mfName` 是生成时的应用身份参数，不属于本条。
 _Avoid_: 应用身份参数、环境变量、应用配置
+
+**宿主路由**：宿主拥有 URL 完整路径与 Tab 元数据，通过 bridge prop 把 history 单例交给子应用。
+_Avoid_: 子应用改写宿主 URL 结构、basename 自动推导
+
+**子应用路由**：子应用用宿主 history 声明 `<Route>` 并选择渲染页面；路径是宿主完整路径。
+_Avoid_: 第二份 history、view prop、子应用自行维护 Tab 元数据
+
+**路由前缀**：生成时写入的 `{{routeBase}}`，是示例路由的完整路径公共前缀，生成后按宿主路径修改。
+_Avoid_: basename 同步、运行时拼接前缀

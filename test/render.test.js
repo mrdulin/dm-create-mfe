@@ -5,14 +5,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { replacePlaceholders, copyTemplate } = require('../src/render');
 
-test('替换三个应用身份参数占位符', () => {
-  const text = '{{projectName}} / {{mfName}} / {{displayName}}';
+test('替换应用身份与路由前缀占位符', () => {
+  const text = '{{projectName}} / {{mfName}} / {{displayName}} / {{routeBase}}';
   const result = replacePlaceholders(text, {
     projectName: 'dm-mfe-demo',
     mfName: 'mfeDemo',
     displayName: 'Demo Module',
+    routeBase: '/demo',
   });
-  assert.equal(result, 'dm-mfe-demo / mfeDemo / Demo Module');
+  assert.equal(result, 'dm-mfe-demo / mfeDemo / Demo Module / /demo');
 });
 
 test('未提供的占位符保持原样，便于发现漏传', () => {

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 // 模板占位符统一使用 {{key}} 形式，与 JS 模板字符串互不干扰。
-const PLACEHOLDERS = ['projectName', 'mfName', 'displayName'];
+const PLACEHOLDERS = ['projectName', 'mfName', 'displayName', 'routeBase'];
 
 // npm 打包会忽略 .npmrc / .gitignore / .gitkeep 等点文件，模板中用无点文件名存放，生成时映射回原名。
 const FILENAME_MAP = { npmrc: '.npmrc', gitignore: '.gitignore', gitkeep: '.gitkeep' };

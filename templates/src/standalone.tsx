@@ -3,6 +3,7 @@ import "@dm/dmui-v4/dist/dmui-v4.css";
 
 import React from "react";
 import ReactDOM from "react-dom";
+import { createHashHistory } from "history";
 
 // 宿主运行时是 standalone 启动的前置依赖，加载失败直接阻断并给出可读提示。
 const renderError = () => {
@@ -16,7 +17,7 @@ const boot = async () => {
     const { default: App } = await import("./App");
     ReactDOM.render(
       <HostRuntimeProvider>
-        <App store={store} injectReducer={injectReducer} />
+        <App store={store} injectReducer={injectReducer} history={createHashHistory()} />
       </HostRuntimeProvider>,
       document.getElementById("root")
     );

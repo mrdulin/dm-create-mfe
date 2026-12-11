@@ -6,8 +6,8 @@ import App from "@/App";
 import type { AppProps } from "@/App";
 
 /**
- * 零路由应用组件经 Bridge 暴露给宿主：宿主用 createRemoteAppComponent 消费，
- * 路由由宿主定义，本模块只负责渲染页面。
+ * 自有路由应用组件经 Bridge 暴露给宿主：宿主用 createRemoteAppComponent 消费，
+ * 通过 history prop 共享宿主 history；本模块只负责渲染页面。
  * Bridge 的独立 root 内同步宿主主题，但不重复注入全局样式；Redux Provider 由 App 挂载。
  */
 export default createBridgeComponent({
