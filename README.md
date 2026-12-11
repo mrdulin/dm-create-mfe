@@ -1,6 +1,6 @@
 # @d-matrix/create-mfe
 
-dm-web 微前端子应用脚手架。以 [`dm-mfe-institution-position`](https://github.com/innodealing/dm-mfe-institution-position) 的基础设施为基线，生成结构一致、只需迁移业务代码即可运行的子应用仓库。
+dm-web 微前端子应用脚手架。生成结构一致、只含通用模板代码的子应用仓库，业务代码由使用方迁移。
 
 ## 使用
 
@@ -23,7 +23,7 @@ pnpm create @d-matrix/mfe@latest dm-mfe-my-module
 | 参数 | 用途 | 默认值 |
 |---|---|---|
 | `projectName` | 目录名、`package.json.name` | 位置参数 |
-| `mfName` | MF 容器名、`uniqueName`、Tailwind 作用域锚点 | 从项目名派生，如 `mfeInstitutionPosition` |
+| `mfName` | MF 容器名、`uniqueName`、Tailwind 作用域锚点 | 从项目名派生，如 `mfeDemoModule` |
 | `displayName` | `index.html` title、`package.json.description` | 从项目名派生 |
 
 生成产物中只保留入口骨架与必要基础设施，业务代码位置由占位桩占据。详见生成仓库内的 `README.md`。
@@ -35,25 +35,26 @@ pnpm install
 pnpm test
 ```
 
-测试使用 `node:test`，不依赖网络。模板文件的变更直接改 `templates/`；模板来源与同步检查清单见下方。
+测试使用 `node:test`，不依赖网络。模板文件的变更直接改 `templates/`；同步检查清单见下方。
 
-## 模板来源与同步
+## 模板维护与同步
 
-模板基线来自 `dm-mfe-institution-position`，保留的入口文件与基础设施：
+内置模板保留的入口文件与基础设施：
 
-- `package.json`（只保留骨架实际 import 的依赖，版本锁定为基线值，另加 `engines.node` 与 `packageManager`）、`pnpm-lock.yaml`、`tsconfig.json`、`rspack.config.js`、`vitest.config.ts`、`tailwind.config.js`、`postcss.config.js`
+- `package.json`（只保留骨架实际 import 的依赖，版本锁定为模板验证时的值，另加 `engines.node` 与 `packageManager`）、`pnpm-lock.yaml`、`tsconfig.json`、`rspack.config.js`、`vitest.config.ts`、`tailwind.config.js`、`postcss.config.js`
 - `.env.example`、`.npmrc`、`.gitignore`、`scripts/node18-file-polyfill.cjs`
 - `src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/standalone.css`、`src/index.html`、`src/test-setup.ts`
+- `src/types/` / `src/hooks/` / `src/assets/` / `src/__tests__/` 空目录，各含一个 `.gitkeep`
 
-同步检查清单（基线仓库变更时核对）：
+同步检查清单（模板或工具链变更时核对）：
 
-1. `package.json` 只保留骨架可编译可构建所必需的包，版本与基线一致；新增包必须有模板代码直接 import，或补齐 `@dm/dmui-v4` 未声明的运行时依赖。业务可能用到的包不预装。`test/template.test.js` 的版本表与 npm scripts 断言必须随基线同步更新。锁文件变更时，把模板复制到临时目录、把 `name` 换成合法值、将 `npmrc` 映射为 `.npmrc`，跑 `pnpm install --lockfile-only` 后把 `pnpm-lock.yaml` 复制回 `templates/`。
+1. `package.json` 只保留骨架可编译可构建所必需的包，版本与模板验证时的值一致；新增包必须有模板代码直接 import，或补齐 `@dm/dmui-v4` 未声明的运行时依赖。业务可能用到的包不预装。`test/template.test.js` 的版本表与 npm scripts 断言必须随模板同步更新。锁文件变更时，把模板复制到临时目录、把 `name` 换成合法值、按规则 5 把无点文件名映射回原名，跑 `pnpm install --lockfile-only` 后把 `pnpm-lock.yaml` 复制回 `templates/`。
 2. `rspack.config.js` 的 `createSubAppRspackConfig` 调用形态与 `DEV_HOSTS` 默认值。
-3. 四个入口文件的 import 契约（宿主 exposes key、`pageType` / `type` / `id` props、store 注入）。
+3. 四个入口文件的 import 契约（宿主 exposes key、store 注入）；模板不声明业务 props。
 4. 新增的可参数化值必须同时加入 `src/render.js` 的 `PLACEHOLDERS` 与 `src/cli.js` 的 `derive...` 默认值。
-5. 模板中的 `.npmrc` / `.gitignore` 以 `npmrc` / `gitignore` 存放（npm 打包会忽略点文件），由 `src/render.js` 的 `FILENAME_MAP` 在生成时映射回原名，不要改回点文件名。
+5. 模板中的 `.npmrc` / `.gitignore` / `.gitkeep` 以 `npmrc` / `gitignore` / `gitkeep` 存放（npm 打包会忽略点文件），由 `src/render.js` 的 `FILENAME_MAP` 在生成时映射回原名，不要改回点文件名。
 
-脚手架模板独立维护，不从基线仓库自动同步（跨仓库路径依赖脆弱）。
+脚手架模板独立维护，不从外部项目自动同步（跨仓库路径依赖脆弱）。
 
 ## 发布
 

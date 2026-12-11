@@ -9,10 +9,11 @@
 - `src/Page.tsx` — 页面组件
 - `src/enums/reducerKey.ts` — slice key
 - `src/store/reducer.ts` — reducer
-- `src/utils/handle.ts` — `PageType` 枚举
 - `src/components/antd/empty/index.tsx` — 空态组件
 
-`src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/index.html` 是入口骨架，保留其挂载契约（`pageType` / `type` / `id`、宿主 store 注入、MF name 与 Tailwind 作用域锚点同名）。入口只使用 `@dm/dmui-v4` 与 antd 4 locale（`antdV4`），不引入 antd v3 的 ConfigProvider 与样式。
+`src/types/`、`src/hooks/`、`src/assets/`、`src/__tests__/` 是空目录，各有一个 `.gitkeep`，等待业务代码填充。迁移后的业务组件统一放 `src/components/`，不建 `views/` 或 `containers/`；测试文件（`*.test.ts(x)` / `*.spec.ts(x)`）统一放 `src/__tests__/`，`test-setup.ts` 留在 `src/`。
+
+`src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/index.html` 是入口骨架，保留其挂载契约（宿主 store 注入、MF name 与 Tailwind 作用域锚点同名）；模板不声明业务 props，业务入参由迁移后的页面自行声明。入口只使用 `@dm/dmui-v4` 与 antd 4 locale（`antdV4`），不引入 antd v3 的 ConfigProvider 与样式。
 
 `package.json` 只预装骨架可编译可构建所必需的依赖。`antdV4` 用于 dmui-v4 的中文 locale，`lodash-es` 用于补齐 dmui-v4 ESM 产物未声明的 import。业务代码用到 `echarts`、`ahooks`、`react-dnd`、`i18next` 等包时，由业务侧自行加到本仓库的 `dependencies` 并重新安装。
 

@@ -6,10 +6,9 @@ import { Provider } from "react-redux";
 import zh_CN_dmuiv4 from "antdV4/lib/locale-provider/zh_CN";
 
 import { Empty } from "@/components/antd/empty";
-import { PageType } from "@/utils/handle";
 import { ReducerKey } from "@/enums/reducerKey";
-import { reducer as institutionPositionReducer } from "@/store/reducer";
-import InstitutionPositionPage from "@/Page";
+import { reducer } from "@/store/reducer";
+import Page from "@/Page";
 import { anchorRef, getAnchorContainer } from "./global-ui-config";
 
 type HostStoreModule = typeof import("dmWebHost/common/store");
@@ -19,21 +18,16 @@ type HostStoreModule = typeof import("dmWebHost/common/store");
  * store 与 injectReducer 的签名直接取自宿主生成类型，不在子应用维护窄副本。
  */
 export type AppProps = {
-  pageType?: "independent" | "f9";
-  type?: string;
-  id?: string;
   /** 宿主主 runtime 的 store，与写权限的 store 必须是同一个实例。 */
   store: HostStoreModule["store"];
   injectReducer: HostStoreModule["injectReducer"];
 };
 
 const App: React.FC<AppProps> = (props) => {
-  const { pageType, type, id, store, injectReducer } = props;
+  const { store, injectReducer } = props;
   // 宿主 store 首次挂载时可能尚未注册 slice，需在渲染前同步注入。slice 生命周期归宿主页签管理：
   // 仅切换路由而卸载子应用时不能移除 slice，否则宿主 closeTab 之前状态就被清掉。
-  injectReducer(ReducerKey.Bond_InstitutionPosition, institutionPositionReducer);
-
-  const resolvedPageType = pageType === "f9" ? PageType.F9 : PageType.Independent;
+  injectReducer(ReducerKey.Placeholder, reducer);
 
   return (
     // 锚点容器供 Tailwind important 选择器与 Portal 共用；relative 作为弹层定位基准，height 保持原高度链。
@@ -45,7 +39,7 @@ const App: React.FC<AppProps> = (props) => {
           renderEmpty={() => <Empty />}
           getPopupContainer={getAnchorContainer}
         >
-          <InstitutionPositionPage pageType={resolvedPageType} type={type} id={id} />
+          <Page />
         </DmuiConfigProvider>
       </Provider>
     </div>

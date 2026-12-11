@@ -11,8 +11,8 @@ const {
 } = require('../src/cli');
 
 test('splitWords 把 kebab-case / snake_case 转为 PascalCase 词数组', () => {
-  assert.deepEqual(splitWords('institution-position'), ['Institution', 'Position']);
-  assert.deepEqual(splitWords('bond_market_new'), ['Bond', 'Market', 'New']);
+  assert.deepEqual(splitWords('demo-module'), ['Demo', 'Module']);
+  assert.deepEqual(splitWords('demo_market_new'), ['Demo', 'Market', 'New']);
 });
 
 test('createParams 一次产出三个应用身份参数并允许覆盖', () => {
@@ -25,12 +25,12 @@ test('createParams 一次产出三个应用身份参数并允许覆盖', () => {
 });
 
 test('deriveMfName 去掉 dm-mfe- 前缀并加 mfe', () => {
-  assert.equal(deriveMfName('dm-mfe-institution-position'), 'mfeInstitutionPosition');
+  assert.equal(deriveMfName('dm-mfe-demo-module'), 'mfeDemoModule');
   assert.equal(deriveMfName('my-module'), 'mfeMyModule');
 });
 
 test('deriveDisplayName 生成可读英文名', () => {
-  assert.equal(deriveDisplayName('dm-mfe-institution-position'), 'Institution Position');
+  assert.equal(deriveDisplayName('dm-mfe-demo-module'), 'Demo Module');
 });
 
 test('项目名只允许小写字母、数字与连字符', () => {

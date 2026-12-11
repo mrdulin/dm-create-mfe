@@ -41,8 +41,11 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'src/Page.tsx',
     'src/enums/reducerKey.ts',
     'src/store/reducer.ts',
-    'src/utils/handle.ts',
     'src/components/antd/empty/index.tsx',
+    'src/types/.gitkeep',
+    'src/hooks/.gitkeep',
+    'src/assets/.gitkeep',
+    'src/__tests__/.gitkeep',
     '@mf-types/dmWebHost/common/store.d.ts',
     '@mf-types/dmWebHost/components/host-runtime/HostRuntimeProvider.d.ts',
   ];

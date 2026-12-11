@@ -15,7 +15,7 @@ function splitWords(value) {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1));
 }
 
-// dm-mfe-institution-position -> mfeInstitutionPosition；无前缀时直接在原名上加 mfe。
+// dm-mfe-demo-module -> mfeDemoModule；无前缀时直接在原名上加 mfe。
 function deriveMfName(projectName) {
   const withoutPrefix = projectName.replace(/^dm-mfe-/, '');
   return `mfe${splitWords(withoutPrefix).join('')}`;
