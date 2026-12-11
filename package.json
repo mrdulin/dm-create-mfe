@@ -1,6 +1,6 @@
 {
   "name": "@d-matrix/create-mfe",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "dm-web 微前端子应用脚手架",
   "bin": {
     "create-mfe": "bin/create-mfe.js"
