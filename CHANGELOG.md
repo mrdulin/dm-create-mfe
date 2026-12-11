@@ -1,5 +1,11 @@
 # @d-matrix/create-mfe
 
+## 0.3.0
+
+### Minor Changes
+
+- 脚手架模板对齐 `@d-matrix/mf-preset@0.7.0`：移除 `rspack.config.js` 的 `DEV_HOSTS`，本地域名唯一来源改为生成产物 `.env` 的 `LOCAL_DEV_HOSTS`（写入 dev/qa/uat/prod 四个环境的实际值），新增 `gen:cert` 脚本与证书生成步骤；模板依赖的 preset 升至 0.7.0。
+
 ## 0.2.0
 
 ### Minor Changes

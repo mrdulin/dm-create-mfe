@@ -25,12 +25,14 @@
 
 ```bash
 pnpm install
+cp .env.example .env
+pnpm gen:cert
 pnpm dev
 ```
 
-`pnpm dev` 启动独立页面（standalone 模式，保留 HTML 与全局样式）；`pnpm dev:remote` 启动宿主内嵌联调（remote 模式）；`pnpm build` 产出 remote 模式交付物。构建模式由 `@d-matrix/mf-preset@0.6.0` 要求，`rspack.config.js` 从 `MF_BUILD_MODE` 显式传参。
+`pnpm dev` 启动独立页面（standalone 模式，保留 HTML 与全局样式）；`pnpm dev:remote` 启动宿主内嵌联调（remote 模式）；`pnpm build` 产出 remote 模式交付物。构建模式由 `@d-matrix/mf-preset@0.7.0` 要求，`rspack.config.js` 从 `MF_BUILD_MODE` 显式传参。
 
-本地域名、端口与环境变量见 `.env.example`；`CONFIG_ENV` 取 `dev` / `qa` / `uat` / `prod`。
+`gen:cert` 从 `.env` 的 `LOCAL_DEV_HOSTS` 读取全部域名并生成 `certs/<域名>.key/.crt`；`rspack serve` 必须读到证书才能启动，缺失会直接报错。生成后需把域名解析到 `127.0.0.1` 并让浏览器信任自签证书。必须先 `cp .env.example .env`（`.env` 已 gitignore，工厂只读取它、不读 `.env.example`），再跑 `pnpm gen:cert`。本地域名、端口与环境变量见 `.env.example`；`CONFIG_ENV` 取 `dev` / `qa` / `uat` / `prod`。
 
 ## 校验
 

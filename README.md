@@ -51,7 +51,7 @@ pnpm test
 同步检查清单（模板或工具链变更时核对）：
 
 1. `package.json` 只保留骨架可编译可构建所必需的包，版本与模板验证时的值一致；新增包必须有模板代码直接 import，或补齐 `@dm/dmui-v4` 未声明的运行时依赖。业务可能用到的包不预装。`test/template.test.js` 的版本表与 npm scripts 断言必须随模板同步更新。锁文件变更时，把模板复制到临时目录、把 `name` 换成合法值、按规则 5 把无点文件名映射回原名，跑 `pnpm install --lockfile-only` 后把 `pnpm-lock.yaml` 复制回 `templates/`。
-2. `rspack.config.js` 的 `createSubAppRspackConfig` 调用形态与 `DEV_HOSTS` 默认值。
+2. `rspack.config.js` 的 `createSubAppRspackConfig` 调用形态（不含域名声明）；本地域名来自 `.env.example` 中预填的 `LOCAL_DEV_HOSTS` 全部 4 个环境实际值。
 3. 四个入口文件的 import 契约（宿主 exposes key、store 注入）；模板不声明业务 props。
 4. 新增的可参数化值必须同时加入 `src/render.js` 的 `PLACEHOLDERS` 与 `src/cli.js` 的 `derive...` 默认值。
 5. 模板中的 `.npmrc` / `.gitignore` / `.gitkeep` 以 `npmrc` / `gitignore` / `gitkeep` 存放（npm 打包会忽略点文件），由 `src/render.js` 的 `FILENAME_MAP` 在生成时映射回原名，不要改回点文件名。

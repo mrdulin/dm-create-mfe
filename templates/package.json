@@ -13,7 +13,8 @@
     "rewrite-env": "node main/dist/postbuild.js",
     "type-check": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run --passWithNoTests"
+    "test:run": "vitest run --passWithNoTests",
+    "gen:cert": "mf gen:cert"
   },
   "volta": {
     "node": "18.20.8",
@@ -32,7 +33,7 @@
     "redux": "4.1.1"
   },
   "devDependencies": {
-    "@d-matrix/mf-preset": "0.6.0",
+    "@d-matrix/mf-preset": "0.7.0",
     "@rspack/cli": "1.7.12",
     "@rspack/core": "1.7.12",
     "@testing-library/jest-dom": "5.17.0",

@@ -13,8 +13,11 @@ _Avoid_: 本地依赖、npm 包依赖
 **作用域锚点**：与 MF name 同名的根元素，限定 Tailwind utility 只在本子应用 DOM 子树内生效。
 _Avoid_: 样式前缀、全局 reset
 
-**构建身份配置**：`rspack.config.js` 中的 `DEV_HOSTS`、`uniqueName`，由脚手架写入且不在运行时参数化，区分同一宿主下的不同子应用。`mfName` 是生成时的应用身份参数，不属于本条。
-_Avoid_: 应用身份参数、环境变量、应用配置
+**构建身份配置**：`rspack.config.js` 中的 `uniqueName`，由脚手架写入且不在运行时参数化，区分同一宿主下的不同子应用。`mfName` 是生成时的应用身份参数，`LOCAL_DEV_HOSTS` 是生成产物 `.env` 里的本地域名唯一来源，均不属于本条。
+_Avoid_: DEV_HOSTS、应用身份参数、应用配置
+
+**本地域名唯一来源**：生成产物 `.env` 的 `LOCAL_DEV_HOSTS`，按 `CONFIG_ENV` 取 host；dev serve 的 host、remote URL 与 `pnpm gen:cert` 生成的证书文件名都从这里推导，未配置即报错，没有内置回落。
+_Avoid_: DEV_HOSTS、个人覆盖、团队默认域名
 
 **宿主路由**：宿主拥有 URL 完整路径与 Tab 元数据，通过 bridge prop 把 history 单例交给子应用。
 _Avoid_: 子应用改写宿主 URL 结构、basename 自动推导

@@ -100,7 +100,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'react-router-dom': '5.1.2',
     '@types/react-router-dom': '5.1.2',
     'redux': '4.1.1',
-    '@d-matrix/mf-preset': '0.6.0',
+    '@d-matrix/mf-preset': '0.7.0',
     '@rspack/cli': '1.7.12',
     '@rspack/core': '1.7.12',
     '@testing-library/jest-dom': '5.17.0',
@@ -121,6 +121,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.equal(pkg.scripts.dev, 'cross-env MF_BUILD_MODE=standalone NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
   assert.equal(pkg.scripts['dev:remote'], 'cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
   assert.equal(pkg.scripts.build, 'cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack build');
+  assert.equal(pkg.scripts['gen:cert'], 'mf gen:cert');
 
   const app = fs.readFileSync(path.join(target, 'src', 'App.tsx'), 'utf8');
   assert.equal(app.includes('from "antd"'), false);
@@ -145,8 +146,14 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.match(tailwind, /important: "\.mfeVerify"/);
   assert.equal(tailwind.includes('clamp('), false);
   const rspack = fs.readFileSync(path.join(target, 'rspack.config.js'), 'utf8');
-  assert.match(rspack, /local\.dev-innodealing\.com/);
+  assert.equal(rspack.includes('DEV_HOSTS'), false, 'rspack 配置不应声明本地域名');
   assert.match(rspack, /buildMode:\s*process\.env\.MF_BUILD_MODE/);
+  const envExample = fs.readFileSync(path.join(target, '.env.example'), 'utf8');
+  assert.match(envExample, /LOCAL_DEV_HOSTS=/);
+  assert.equal(envExample.includes('# LOCAL_DEV_HOSTS'), false, 'LOCAL_DEV_HOSTS 必须是实际值而非注释');
+  for (const host of ['local.dev-innodealing.com', 'local.qa-innodealing.com', 'local.uat-innodealing.com', 'local.innodealing.com']) {
+    assert.equal(envExample.includes(host), true, `LOCAL_DEV_HOSTS 应含 ${host}`);
+  }
 
   fs.rmSync(root, { recursive: true, force: true });
 });
