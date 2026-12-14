@@ -100,7 +100,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'react-router-dom': '5.1.2',
     '@types/react-router-dom': '5.1.2',
     'redux': '4.1.1',
-    '@d-matrix/mf-preset': '0.7.0',
+    '@d-matrix/mf-preset': '0.7.2',
     '@rspack/cli': '1.7.12',
     '@rspack/core': '1.7.12',
     '@testing-library/jest-dom': '5.17.0',
