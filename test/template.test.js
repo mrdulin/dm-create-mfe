@@ -47,6 +47,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'src/assets/.gitkeep',
     'src/__tests__/.gitkeep',
     '@mf-types/dmWebHost/common/store.d.ts',
+    '@mf-types/dmWebHost/common/history.d.ts',
     '@mf-types/dmWebHost/components/host-runtime/HostRuntimeProvider.d.ts',
   ];
   for (const file of expected) {
@@ -100,7 +101,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'react-router-dom': '5.1.2',
     '@types/react-router-dom': '5.1.2',
     'redux': '4.1.1',
-    '@d-matrix/mf-preset': '0.7.2',
+    '@d-matrix/mf-preset': '0.9.2',
     '@rspack/cli': '1.7.12',
     '@rspack/core': '1.7.12',
     '@testing-library/jest-dom': '5.17.0',
@@ -130,7 +131,12 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.equal(standalone.includes('antd/dist/antd.css'), false);
 
   assert.match(app, /history=\{history\}/);
-  assert.match(standalone, /createHashHistory\(\)/);
+  // AppProps 只保留业务参数；store/injectReducer/history 直连 expose，不经 Bridge props 注入
+  assert.match(app, /import \{ injectReducer, store \} from "dmWebHost\/common\/store"/);
+  assert.match(app, /import \{ history \} from "dmWebHost\/common\/history"/);
+  assert.match(app, /export type AppProps = Record<string, never>;/);
+  assert.match(standalone, /<App \/>/);
+  assert.equal(standalone.includes("createHashHistory"), false);
   const page = fs.readFileSync(path.join(target, 'src', 'Page.tsx'), 'utf8');
   assert.match(page, /<Router history=\{history\}>/);
   assert.match(page, /path="\/demo\/example"/);

@@ -1,5 +1,4 @@
 import React from "react";
-import type { History } from "history";
 import "tailwindcss/tailwind.css";
 import { ConfigProvider as DmuiConfigProvider } from "@dm/dmui-v4";
 import { Provider } from "react-redux";
@@ -11,23 +10,16 @@ import { ReducerKey } from "@/enums/reducerKey";
 import { reducer } from "@/store/reducer";
 import Page from "@/Page";
 import { anchorRef, getAnchorContainer } from "./global-ui-config";
-
-type HostStoreModule = typeof import("dmWebHost/common/store");
+import { injectReducer, store } from "dmWebHost/common/store";
+import { history } from "dmWebHost/common/history";
 
 /**
- * Bridge 与 standalone 共用的 App props。
- * store 与 injectReducer 的签名直接取自宿主生成类型，不在子应用维护窄副本。
+ * Bridge 与 standalone 共用的 App props：只有业务参数，无工程依赖 prop。
+ * store/injectReducer/history 均经 realm 单例注册表直连 expose（见 ADR 0062）。
  */
-export type AppProps = {
-  /** 宿主主 runtime 的 store，与写权限的 store 必须是同一个实例。 */
-  store: HostStoreModule["store"];
-  injectReducer: HostStoreModule["injectReducer"];
-  /** 宿主 history 单例：子应用路由与宿主共用同一份 location。 */
-  history: History;
-};
+export type AppProps = Record<string, never>;
 
-const App: React.FC<AppProps> = (props) => {
-  const { store, injectReducer, history } = props;
+const App: React.FC<AppProps> = () => {
   // 宿主 store 首次挂载时可能尚未注册 slice，需在渲染前同步注入。slice 生命周期归宿主页签管理：
   // 仅切换路由而卸载子应用时不能移除 slice，否则宿主 closeTab 之前状态就被清掉。
   injectReducer(ReducerKey.Placeholder, reducer);
