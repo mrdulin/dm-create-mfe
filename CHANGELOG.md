@@ -1,5 +1,11 @@
 # @d-matrix/create-mfe
 
+## 0.3.2
+
+### Patch Changes
+
+- c765288: 脚手架模板的 `dev` / `dev:remote` 脚本显式设置 `NODE_TLS_REJECT_UNAUTHORIZED=0`，本地联调自签证书不再依赖 preset 工厂改写进程环境。
+
 ## 0.3.1
 
 ### Patch Changes
