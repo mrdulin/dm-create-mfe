@@ -7,8 +7,8 @@
     "chrome >= 48"
   ],
   "scripts": {
-    "dev": "cross-env MF_BUILD_MODE=standalone NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve",
-    "dev:remote": "cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve",
+    "dev": "cross-env MF_BUILD_MODE=standalone NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve",
+    "dev:remote": "cross-env MF_BUILD_MODE=remote NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve",
     "build": "cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack build",
     "rewrite-env": "node main/dist/postbuild.js",
     "type-check": "tsc --noEmit",

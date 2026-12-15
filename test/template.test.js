@@ -118,8 +118,8 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   for (const [dep, version] of Object.entries(baselineVersions)) {
     assert.equal(pkg.dependencies[dep] ?? pkg.devDependencies[dep], version, `${dep} 版本偏离基线`);
   }
-  assert.equal(pkg.scripts.dev, 'cross-env MF_BUILD_MODE=standalone NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
-  assert.equal(pkg.scripts['dev:remote'], 'cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
+  assert.equal(pkg.scripts.dev, 'cross-env MF_BUILD_MODE=standalone NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
+  assert.equal(pkg.scripts['dev:remote'], 'cross-env MF_BUILD_MODE=remote NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
   assert.equal(pkg.scripts.build, 'cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack build');
   assert.equal(pkg.scripts['gen:cert'], 'mf gen:cert');
 
