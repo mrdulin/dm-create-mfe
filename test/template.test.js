@@ -47,6 +47,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'src/types/.gitkeep',
     'src/hooks/.gitkeep',
     'src/assets/.gitkeep',
+    'src/__tests__/structure.test.ts',
     'src/__tests__/.gitkeep',
     '@mf-types/dmWebHost/common/store.d.ts',
     '@mf-types/dmWebHost/common/history.d.ts',
@@ -103,7 +104,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'react-router-dom': '5.1.2',
     '@types/react-router-dom': '5.1.2',
     'redux': '4.1.1',
-    '@d-matrix/mf-preset': '0.9.3',
+    '@d-matrix/mf-preset': '0.9.5',
     '@rspack/cli': '1.7.12',
     '@rspack/core': '1.7.12',
     '@testing-library/jest-dom': '5.17.0',
@@ -131,6 +132,19 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.match(app, /antdV4\/lib\/locale-provider\/zh_CN/);
   const standalone = fs.readFileSync(path.join(target, 'src', 'standalone.tsx'), 'utf8');
   assert.equal(standalone.includes('antd/dist/antd.css'), false);
+  const globalUiConfig = fs.readFileSync(path.join(target, 'src', 'global-ui-config.ts'), 'utf8');
+  assert.equal(
+    /\b(?:message|notification)\s*\.\s*config\s*\(/.test(globalUiConfig),
+    false,
+    '模板不得在模块顶层改写共享 message/notification 全局配置',
+  );
+  const templateStructureTest = fs.readFileSync(path.join(target, 'src', '__tests__', 'structure.test.ts'), 'utf8');
+  assert.match(templateStructureTest, /\$mfe-anchor-class/);
+  assert.match(templateStructureTest, /#\{\$mfe-anchor-class\}/);
+  assert.match(templateStructureTest, /message\|notification/);
+  const lockfile = fs.readFileSync(path.join(target, 'pnpm-lock.yaml'), 'utf8');
+  assert.match(lockfile, /@d-matrix\/mf-preset':\n\s+specifier: 0\.9\.5/);
+  assert.equal(lockfile.includes('mf-preset@0.9.3'), false, '锁文件不应残留 0.9.3');
 
   assert.match(app, /history=\{history\}/);
   // AppProps 只保留业务参数；store/injectReducer/history 直连 expose，不经 Bridge props 注入

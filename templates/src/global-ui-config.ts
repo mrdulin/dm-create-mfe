@@ -1,5 +1,4 @@
 import React from "react";
-import { message } from "@dm/dmui-v4";
 
 /**
  * Tailwind 作用域锚点：App 挂载后由 Portal 容器读取；未挂载时回退 body，兼容首帧弹层。
@@ -10,6 +9,5 @@ export function getAnchorContainer(): HTMLElement {
   return anchorRef.current ?? document.body;
 }
 
-// 宿主 Page.tsx 全局将 message 限制为单条；duration 显式设为 3 秒，避免被其他页面的全局配置改写。
-// getContainer 让 message 的 Portal 落在 Tailwind 作用域锚点内，否则 utility 无法命中弹层内容。
-message.config({ maxCount: 1, duration: 3, getContainer: getAnchorContainer });
+// 不在模块顶层调用 message.config / notification.config：@dm/dmui-v4 的 message 是 singleton 全局配置，
+// 改写 maxCount / duration / getContainer 会连带影响宿主与其他子应用；message 沿用宿主全局配置与库默认容器。

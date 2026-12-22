@@ -38,8 +38,8 @@ dependencies:
 
 devDependencies:
   '@d-matrix/mf-preset':
-    specifier: 0.9.3
-    version: 0.9.3(@rspack/core@1.7.12)(typescript@4.9.5)(webpack@5.113.0)
+    specifier: 0.9.5
+    version: 0.9.5(@rspack/core@1.7.12)(typescript@4.9.5)(webpack@5.113.0)
   '@rspack/cli':
     specifier: 1.7.12
     version: 1.7.12(@rspack/core@1.7.12)(webpack@5.113.0)
@@ -202,8 +202,8 @@ packages:
     engines: {node: '>=10'}
     dev: false
 
-  /@d-matrix/mf-preset@0.9.3(@rspack/core@1.7.12)(typescript@4.9.5)(webpack@5.113.0):
-    resolution: {integrity: sha512-J6eURQIk/WugWKM7YirgUpH/O8SXWJDpElBbVkuBon8AQoOiHXlL1jmHjuv5v58guMhTIGU6l6Ur4FaQ3idXwg==}
+  /@d-matrix/mf-preset@0.9.5(@rspack/core@1.7.12)(typescript@4.9.5)(webpack@5.113.0):
+    resolution: {integrity: sha512-V4jyHGVzBKDBoQEIKlmA+c2MHcJwqWEHUIhsvr3yktE0iCfyCjwfpIQclNV3WnR4VstvNKfdVwxfe84W59fPbw==}
     engines: {node: '>=18.19'}
     hasBin: true
     peerDependencies:

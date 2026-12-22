@@ -47,7 +47,8 @@ pnpm test
 - `.env.example`、`.npmrc`、`.gitignore`、`scripts/node18-file-polyfill.cjs`
 - `src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/standalone.css`、`src/index.html`、`src/test-setup.ts`
 - `src/variables.scss`（`$mfe-anchor-class` 锚点变量）与 `src/components/antd/empty/index.tsx` + `styles.scss`（空态占位与锚点样式示例）
-- `src/types/` / `src/hooks/` / `src/assets/` / `src/__tests__/` 空目录，各含一个 `.gitkeep`
+- `src/__tests__/structure.test.ts`（样式锚点与禁用全局 `message.config` 契约测试）；`src/types/` / `src/hooks/` / `src/assets/` 空目录各含 `.gitkeep`，`src/__tests__/` 保留 `.gitkeep`
+- `src/global-ui-config.ts` 只保留 `anchorRef` / `getAnchorContainer`，不得在模块顶层调用 `message.config` / `notification.config`（共享单例配置会跨应用生效）；模板 preset 基线为 `@d-matrix/mf-preset@0.9.5`（含 `RemoteCssGuardPlugin`）
 - `@mf-types/dmWebHost/{common/store.d.ts, common/history.d.ts, components/host-runtime/HostRuntimeProvider.d.ts}` 最小类型占位
 
 同步检查清单（模板或工具链变更时核对）：
@@ -74,7 +75,7 @@ pnpm test
 | `pnpm test` | 退出码 0；轻量层覆盖参数派生、占位符替换、真实模板生成与骨架依赖白名单 |
 | `node bin/create-mfe.js dm-mfe-demo --yes` | 退出码 0；无占位符残留 |
 | 生成项目 `pnpm type-check` | 退出码 0 |
-| 生成项目 `pnpm test:run` | 退出码 0；迁移业务用例前无测试文件 |
+| 生成项目 `pnpm test:run` | 退出码 0；执行模板自带样式隔离/全局配置契约测试 |
 | 生成项目 `pnpm build` | 退出码 0；生成 `remoteEntry.js` 与 `mf-manifest.json` |
 
 完整层脚本：`pnpm smoke:full`（本地按需，需访问内部镜像）。
