@@ -41,7 +41,9 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'src/Page.tsx',
     'src/enums/reducerKey.ts',
     'src/store/reducer.ts',
+    'src/variables.scss',
     'src/components/antd/empty/index.tsx',
+    'src/components/antd/empty/styles.scss',
     'src/types/.gitkeep',
     'src/hooks/.gitkeep',
     'src/assets/.gitkeep',
@@ -147,6 +149,22 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.match(readme, /updateTab/);
   const context = fs.readFileSync(path.join(target, 'CONTEXT.md'), 'utf8');
   assert.match(context, /子应用路由/);
+
+  const variables = fs.readFileSync(path.join(target, 'src', 'variables.scss'), 'utf8');
+  assert.match(variables, /\$mfe-anchor-class:\s*"\.mfeVerify";/);
+  const empty = fs.readFileSync(path.join(target, 'src', 'components', 'antd', 'empty', 'index.tsx'), 'utf8');
+  assert.match(empty, /import "\.\/styles\.scss"/);
+  assert.match(empty, /mfe-empty-placeholder/);
+  const emptyStyles = fs.readFileSync(path.join(target, 'src', 'components', 'antd', 'empty', 'styles.scss'), 'utf8');
+  assert.match(emptyStyles, /@use "@\/variables" as \*;/);
+  assert.match(emptyStyles, /#\{\$mfe-anchor-class\}/);
+  const vitestConfig = fs.readFileSync(path.join(target, 'vitest.config.ts'), 'utf8');
+  const scssAlias = vitestConfig.match(
+    /\{\s*find:\s*\/(\^\.\*\\\.scss\$)\/,\s*replacement:\s*path\.resolve\(__dirname,\s*"([^"]+)"\)\s*\}/,
+  );
+  assert.notEqual(scssAlias, null, 'vitest 的 .scss alias 必须整段匹配并指向 path.resolve 绝对路径');
+  assert.equal(scssAlias[1], '^.*\\.scss$');
+  assert.equal(scssAlias[2], 'node_modules/identity-obj-proxy/src/index.js');
 
   const tailwind = fs.readFileSync(path.join(target, 'tailwind.config.js'), 'utf8');
   assert.match(tailwind, /important: "\.mfeVerify"/);

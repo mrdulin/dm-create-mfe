@@ -1,5 +1,11 @@
 # @d-matrix/create-mfe
 
+## 0.4.2
+
+### Patch Changes
+
+- 模板修复 vitest 的 `.scss` alias（整段匹配并指向绝对路径），新增 `src/variables.scss` 锚点变量与空态锚点样式示例，并在模板 README/CONTEXT 说明：业务保留 antd v3 组件时必须补 antd v3 `ConfigProvider` 与宿主同款中文空态，样式不得依赖宿主全局样式。
+
 ## 0.4.1
 
 ### Patch Changes

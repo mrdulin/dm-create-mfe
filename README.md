@@ -46,6 +46,7 @@ pnpm test
 - `package.json`（只保留骨架实际 import 的依赖，版本锁定为模板验证时的值，另加 `engines.node` 与 `packageManager`）、`pnpm-lock.yaml`、`tsconfig.json`、`rspack.config.js`、`vitest.config.ts`、`tailwind.config.js`、`postcss.config.js`
 - `.env.example`、`.npmrc`、`.gitignore`、`scripts/node18-file-polyfill.cjs`
 - `src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/standalone.css`、`src/index.html`、`src/test-setup.ts`
+- `src/variables.scss`（`$mfe-anchor-class` 锚点变量）与 `src/components/antd/empty/index.tsx` + `styles.scss`（空态占位与锚点样式示例）
 - `src/types/` / `src/hooks/` / `src/assets/` / `src/__tests__/` 空目录，各含一个 `.gitkeep`
 - `@mf-types/dmWebHost/{common/store.d.ts, common/history.d.ts, components/host-runtime/HostRuntimeProvider.d.ts}` 最小类型占位
 

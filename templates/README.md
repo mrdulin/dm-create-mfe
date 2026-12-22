@@ -9,11 +9,17 @@
 - `src/Page.tsx` — 页面组件
 - `src/enums/reducerKey.ts` — slice key
 - `src/store/reducer.ts` — reducer
-- `src/components/antd/empty/index.tsx` — 空态组件
+- `src/components/antd/empty/index.tsx` — 空态组件（占位示例，迁移时替换为宿主同款实现）
 
 `src/types/`、`src/hooks/`、`src/assets/`、`src/__tests__/` 是空目录，各有一个 `.gitkeep`，等待业务代码填充。迁移后的业务组件统一放 `src/components/`，不建 `views/` 或 `containers/`；测试文件（`*.test.ts(x)` / `*.spec.ts(x)`）统一放 `src/__tests__/`，`test-setup.ts` 留在 `src/`。
 
-`src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/index.html` 是入口骨架，保留其挂载契约（直连宿主 exposes `dmWebHost/common/store` 与 `dmWebHost/common/history` 取同一实例、MF name 与 Tailwind 作用域锚点同名）；`AppProps` 只声明业务入参（如 `pageType`/`type`/`id`），不接收 `store` / `injectReducer` / `history` 等工程依赖 prop。架构溯源见宿主 `docs/adr/README.md`（0062 → 0061 → 0060）与 `apps/main/src/modules/bond/routes/CONTEXT.md`。入口只使用 `@dm/dmui-v4` 与 antd 4 locale（`antdV4`），不引入 antd v3 的 ConfigProvider 与样式。
+`src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/index.html` 是入口骨架，保留其挂载契约（直连宿主 exposes `dmWebHost/common/store` 与 `dmWebHost/common/history` 取同一实例、MF name 与 Tailwind 作用域锚点同名）；`AppProps` 只声明业务入参（如 `pageType`/`type`/`id`），不接收 `store` / `injectReducer` / `history` 等工程依赖 prop。架构溯源见宿主 `docs/adr/README.md`（0062 → 0061 → 0060）与 `apps/main/src/modules/bond/routes/CONTEXT.md`。模板入口只使用 `@dm/dmui-v4` 与 antd 4 locale（`antdV4`），不预装 `antd` v3、不 import `antd`。
+
+业务代码迁移后若仍使用 `antd` v3 组件（如 `Table`），必须自行安装 `antd@3.25.0`，并在 `App.tsx` 的 dmui-v4 `ConfigProvider` **外层**补 antd v3 `ConfigProvider`（`antd/lib/locale-provider/zh_CN` + `renderEmpty={() => <Empty />}` + `getPopupContainer`）；dmui-v4 的 `ConfigProvider` 属于 antd v4 context，不会作用到 antd v3 组件，漏配的典型表现是表格空数据时显示 `No Data` 而不是「暂无数据」。同时把占位的 `src/components/antd/empty/index.tsx` 替换为宿主同款空态组件（图标 + 暂无数据），并迁移其图标与自包含主题样式。
+
+## 样式锚点
+
+`src/variables.scss` 定义锚点变量 `$mfe-anchor-class`（值 `.{{mfName}}`，与根元素 className 同源），是样式锚点的唯一来源。其他样式文件通过 `@use "@/variables" as *;` 引用，并把规则限定在 `#{$mfe-anchor-class}` 作用域内（示例见 `src/components/antd/empty/styles.scss`）。禁止在各样式文件硬编码锚点类名，也禁止依赖宿主全局样式（如 `.dm-empty-icon`、`.ant-empty-description`、`html[theme] body ...`）；主题覆盖保留 `html[theme="black"]` / `html[theme="dark"]` 前缀并挂在锚点下。
 
 ## 子应用路由
 

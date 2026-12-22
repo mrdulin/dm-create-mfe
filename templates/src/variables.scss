@@ -1,0 +1,3 @@
+// 子应用样式锚点唯一来源，与 App.tsx 根元素 className 同源（mfName）；
+// 其他样式文件通过 `@use "@/variables" as *;` 引用，禁止硬编码锚点类名。
+$mfe-anchor-class: ".{{mfName}}";

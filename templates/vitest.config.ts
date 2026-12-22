@@ -24,7 +24,8 @@ export default defineConfig({
         replacement: path.resolve(__dirname, "node_modules/react/jsx-runtime.js"),
       },
       { find: "@", replacement: path.resolve(__dirname, "src") },
-      { find: /\.scss$/, replacement: "identity-obj-proxy" },
+      // 整段匹配 import 路径并指向绝对路径，否则组件测试 import .scss 时只替换后缀会解析失败。
+      { find: /^.*\.scss$/, replacement: path.resolve(__dirname, "node_modules/identity-obj-proxy/src/index.js") },
     ],
   },
   test: {

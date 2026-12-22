@@ -1,0 +1,12 @@
+@use "@/variables" as *;
+
+// 锚点样式示例：子应用样式必须限定在自身锚点内，不依赖宿主全局样式。
+:global {
+  #{$mfe-anchor-class} {
+    .mfe-empty-placeholder {
+      display: flex;
+      justify-content: center;
+      color: #909299;
+    }
+  }
+}

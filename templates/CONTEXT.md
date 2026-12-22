@@ -10,7 +10,7 @@ _Avoid_: 微前端模块、remote 模块
 **宿主运行时**：由宿主通过 MF exposes 提供的 Provider、store、history 与工具；子应用不提供实现，直连 exposes（见宿主 ADR 0062），不接收工程依赖 props。
 _Avoid_: 本地依赖、npm 包依赖、通过 bridge prop 注入 store/history
 
-**作用域锚点**：与 MF name 同名的根元素，限定 Tailwind utility 只在本子应用 DOM 子树内生效。
+**作用域锚点**：与 MF name 同名的根元素，限定 Tailwind utility 只在本子应用 DOM 子树内生效；SCSS 锚点类名统一放在 `src/variables.scss` 的 `$mfe-anchor-class`，其他样式文件 `@use` 引用，禁止硬编码或依赖宿主全局样式。
 _Avoid_: 样式前缀、全局 reset
 
 **构建身份配置**：`rspack.config.js` 中的 `uniqueName`，由脚手架写入且不在运行时参数化，区分同一宿主下的不同子应用。`mfName` 是生成时的应用身份参数，`LOCAL_DEV_HOSTS` 是生成产物 `.env` 里的本地域名唯一来源，均不属于本条。
