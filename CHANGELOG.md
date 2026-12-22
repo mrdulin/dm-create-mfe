@@ -1,5 +1,11 @@
 # @d-matrix/create-mfe
 
+## 0.4.3
+
+### Patch Changes
+
+- ec75fae: 模板移除 `global-ui-config.ts` 的全局 `message.config`，`@d-matrix/mf-preset` 升级到 0.9.5，并新增样式隔离契约测试与说明。
+
 ## 0.4.2
 
 ### Patch Changes
