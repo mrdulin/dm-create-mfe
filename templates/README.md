@@ -19,7 +19,7 @@
 
 ## 样式锚点
 
-`src/variables.scss` 定义锚点变量 `$mfe-anchor-class`（值 `.{{mfName}}`，与根元素 className 同源），是样式锚点的唯一来源。其他样式文件通过 `@use "@/variables" as *;` 引用，并把规则限定在 `#{$mfe-anchor-class}` 作用域内（示例见 `src/components/antd/empty/styles.scss`）。禁止在各样式文件硬编码锚点类名，也禁止依赖宿主全局样式（如 `.dm-empty-icon`、`.ant-empty-description`、`.dm-icon-text-*`、`html[theme] body ...`）；主题覆盖保留 `html[theme="black"]` / `html[theme="dark"]` 前缀并挂在锚点下。所有 `:global` 块必须挂在锚点或模块 hash 父级下：`:global { body { .foo { ... } } }` 与 `html[theme] .hash` 即使能通过构建期 `RemoteCssGuard`，仍属未隔离的全局规则。业务实际渲染的宿主自定义图标/全局 class 样式必须逐个迁入子应用并锚点化，不能只迁 `Empty` / `.dm-icon-colored-023`。
+`src/variables.scss` 定义锚点变量 `$mfe-anchor-class`（值 `.{{mfName}}`，与根元素 className 同源）与两个锚点 mixin，是样式锚点的唯一来源：`mfe-anchor` 保持锚点内类名为 CSS Module 局部类（覆盖本地组件样式），`mfe-global-anchor` 让锚点内类名按全局类处理（迁宿主 antd / dm- 组件全局样式）。其他样式文件通过 `@use "@/variables" as *;` 引用，并按场景 `@include mfe-anchor { ... }` / `@include mfe-global-anchor { ... }`；注释示例与不用 mixin 的场景见 `src/variables.scss`，全局类示例见 `src/components/antd/empty/styles.scss`。禁止在各样式文件硬编码锚点类名，也禁止依赖宿主全局样式（如 `.dm-empty-icon`、`.ant-empty-description`、`.dm-icon-text-*`、`html[theme] body ...`）；主题覆盖保留 `html[theme="black"]` / `html[theme="dark"]` 前缀并挂在锚点内。所有 `:global` 块必须挂在锚点或模块 hash 父级下：`:global { body { .foo { ... } } }` 与 `html[theme] .hash` 即使能通过构建期 `RemoteCssGuard`，仍属未隔离的全局规则；本地 hash 类内部的 `:global { .ant-* { ... } }` 已隔离，不需要再包 mixin。业务实际渲染的宿主自定义图标/全局 class 样式必须逐个迁入子应用并锚点化，不能只迁 `Empty` / `.dm-icon-colored-023`。
 
 入口 `src/global-ui-config.ts` 只保留 `anchorRef` / `getAnchorContainer`，禁止在模块顶层调用 `message.config` / `notification.config`：`@dm/dmui-v4` 是共享单例，全局 `maxCount` / `duration` / `getContainer` 会改写宿主与其他应用的配置，弹层容器由 `ConfigProvider.getPopupContainer` 控制。需要控制 message 时长时在调用级传 `duration`。
 

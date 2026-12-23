@@ -140,7 +140,9 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   );
   const templateStructureTest = fs.readFileSync(path.join(target, 'src', '__tests__', 'structure.test.ts'), 'utf8');
   assert.match(templateStructureTest, /\$mfe-anchor-class/);
-  assert.match(templateStructureTest, /#\{\$mfe-anchor-class\}/);
+  assert.match(templateStructureTest, /@mixin mfe-anchor\s*\{/);
+  assert.match(templateStructureTest, /@mixin mfe-global-anchor\s*\{/);
+  assert.match(templateStructureTest, /@include mfe-(?:global-)?anchor/);
   assert.match(templateStructureTest, /message\|notification/);
   const lockfile = fs.readFileSync(path.join(target, 'pnpm-lock.yaml'), 'utf8');
   assert.match(lockfile, /@d-matrix\/mf-preset':\n\s+specifier: 0\.9\.5/);
@@ -166,12 +168,14 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
 
   const variables = fs.readFileSync(path.join(target, 'src', 'variables.scss'), 'utf8');
   assert.match(variables, /\$mfe-anchor-class:\s*"\.mfeVerify";/);
+  assert.match(variables, /@mixin mfe-anchor\s*\{/);
+  assert.match(variables, /@mixin mfe-global-anchor\s*\{/);
   const empty = fs.readFileSync(path.join(target, 'src', 'components', 'antd', 'empty', 'index.tsx'), 'utf8');
   assert.match(empty, /import "\.\/styles\.scss"/);
   assert.match(empty, /mfe-empty-placeholder/);
   const emptyStyles = fs.readFileSync(path.join(target, 'src', 'components', 'antd', 'empty', 'styles.scss'), 'utf8');
   assert.match(emptyStyles, /@use "@\/variables" as \*;/);
-  assert.match(emptyStyles, /#\{\$mfe-anchor-class\}/);
+  assert.match(emptyStyles, /@include mfe-global-anchor\s*\{/);
   const vitestConfig = fs.readFileSync(path.join(target, 'vitest.config.ts'), 'utf8');
   const scssAlias = vitestConfig.match(
     /\{\s*find:\s*\/(\^\.\*\\\.scss\$)\/,\s*replacement:\s*path\.resolve\(__dirname,\s*"([^"]+)"\)\s*\}/,

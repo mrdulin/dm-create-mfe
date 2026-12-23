@@ -1,12 +1,11 @@
 @use "@/variables" as *;
 
 // 锚点样式示例：子应用样式必须限定在自身锚点内，不依赖宿主全局样式。
-:global {
-  #{$mfe-anchor-class} {
-    .mfe-empty-placeholder {
-      display: flex;
-      justify-content: center;
-      color: #909299;
-    }
+// 本文件覆盖的是非 CSS Module 全局类，故用 mfe-global-anchor；各场景与 mixin 区别见 src/variables.scss。
+@include mfe-global-anchor {
+  .mfe-empty-placeholder {
+    display: flex;
+    justify-content: center;
+    color: #909299;
   }
 }

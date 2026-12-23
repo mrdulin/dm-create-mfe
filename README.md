@@ -46,7 +46,7 @@ pnpm test
 - `package.json`（只保留骨架实际 import 的依赖，版本锁定为模板验证时的值，另加 `engines.node` 与 `packageManager`）、`pnpm-lock.yaml`、`tsconfig.json`、`rspack.config.js`、`vitest.config.ts`、`tailwind.config.js`、`postcss.config.js`
 - `.env.example`、`.npmrc`、`.gitignore`、`scripts/node18-file-polyfill.cjs`
 - `src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/standalone.css`、`src/index.html`、`src/test-setup.ts`
-- `src/variables.scss`（`$mfe-anchor-class` 锚点变量）与 `src/components/antd/empty/index.tsx` + `styles.scss`（空态占位与锚点样式示例）
+- `src/variables.scss`（`$mfe-anchor-class` 锚点变量 + `mfe-anchor` / `mfe-global-anchor` 锚点 mixin 与全场景注释示例）与 `src/components/antd/empty/index.tsx` + `styles.scss`（空态占位与 `mfe-global-anchor` 样式示例）
 - `src/__tests__/structure.test.ts`（样式锚点与禁用全局 `message.config` 契约测试）；`src/types/` / `src/hooks/` / `src/assets/` 空目录各含 `.gitkeep`，`src/__tests__/` 保留 `.gitkeep`
 - `src/global-ui-config.ts` 只保留 `anchorRef` / `getAnchorContainer`，不得在模块顶层调用 `message.config` / `notification.config`（共享单例配置会跨应用生效）；模板 preset 基线为 `@d-matrix/mf-preset@0.9.5`（含 `RemoteCssGuardPlugin`）
 - `@mf-types/dmWebHost/{common/store.d.ts, common/history.d.ts, components/host-runtime/HostRuntimeProvider.d.ts}` 最小类型占位

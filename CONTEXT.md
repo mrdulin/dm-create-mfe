@@ -36,3 +36,6 @@ _Avoid_: 预置依赖、基线依赖、全量依赖
 
 **业务依赖**：迁移业务代码时才需要的包，由业务侧自行安装；脚手架不为「可能用到」的包预留位置。
 _Avoid_: 预留依赖、可选依赖
+
+**锚点 mixin**：模板 `src/variables.scss` 内的两个 SCSS mixin：`mfe-anchor` 保持块内类名为 CSS Module 局部类，`mfe-global-anchor` 把块内类名按全局类处理；用于把样式块收进子应用锚点作用域。
+_Avoid_: 作用域包装器、前缀函数

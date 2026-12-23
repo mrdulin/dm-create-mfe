@@ -1,3 +1,70 @@
 // 子应用样式锚点唯一来源，与 App.tsx 根元素 className 同源（mfName）；
 // 其他样式文件通过 `@use "@/variables" as *;` 引用，禁止硬编码锚点类名。
 $mfe-anchor-class: ".{{mfName}}";
+
+// 锚点 mixin 有两种，区别是锚点内类名是否参与 CSS Module 哈希：
+// - mfe-anchor：块内类名保持 CSS Module 局部类（编译成哈希类），用于覆盖本地组件样式；
+// - mfe-global-anchor：块内类名按全局类处理（不哈希），用于迁宿主 antd / dm- 组件全局样式。
+// 两种写错都会出现「能编译但匹配不到 DOM」：在 mfe-anchor 里直接写 .ant-* 会被哈希。
+@mixin mfe-anchor {
+  :global(#{$mfe-anchor-class}) {
+    @content;
+  }
+}
+
+@mixin mfe-global-anchor {
+  :global {
+    #{$mfe-anchor-class} {
+      @content;
+    }
+  }
+}
+
+// 使用场景示例（使用前先 `@use "@/variables" as *;`）：
+//
+// 1. mfe-anchor + 主题块覆盖本地哈希类，产物 `html[theme=dark] .{{mfName}} .<hash>`：
+//    @mixin theme($theme) {
+//      .label { color: map-get($theme, "label_color"); }
+//    }
+//    html, html[theme="black"] {
+//      $theme: (label_color: #b8cae6);
+//      @include mfe-anchor { @include theme($theme); }
+//    }
+//
+// 2. mfe-anchor 无主题的本地类锚点块（如挂在锚点容器内、需覆盖宿主同名类的本地类）：
+//    @include mfe-anchor {
+//      .selectGroup { background: #40516b; }
+//    }
+//
+// 3. mfe-anchor 内混用第三方全局类（`:global` 显式标出全局类，其余仍是局部哈希类）：
+//    @include mfe-anchor {
+//      .itemWrapper {
+//        :global(.ant-tag-checkable) { color: #e5ebff; }
+//      }
+//    }
+//
+// 4. mfe-global-anchor 迁宿主 antd / dm- 全局组件样式（空态、图标、表格等）：
+//    @include mfe-global-anchor {
+//      .ant-empty { display: flex; }
+//      .dm-icon-colored-023 { .color-1 { color: #49515c; } }
+//    }
+//
+// 5. mfe-global-anchor + 主题块覆盖全局组件类，产物
+//    `html[theme=dark] .{{mfName}} .ant-table-wrapper`：
+//    @mixin theme($theme) {
+//      .ant-table-wrapper { background: map-get($theme, "table_background"); }
+//    }
+//    html[theme="dark"] {
+//      $theme: (table_background: #0f1e33);
+//      @include mfe-global-anchor { @include theme($theme); }
+//    }
+//
+// 不需要 mixin：
+// - 本地哈希类内部的 `:global { .ant-* { ... } }` 已由哈希父级隔离，无需再包锚点；
+// - Tailwind utility 由 tailwind.config.js 的 `important: ".{{mfName}}"` 限定在锚点子树，
+//   不在 scss 里写锚点。
+//
+// 禁止：
+// - 裸 `html` / `body` / `:root` 规则，或在锚点规则里保留 `body` 前缀；
+// - 在 `mfe-anchor` 内直接写 `.ant-*` / `.dm-*`（会被哈希，匹配不到 DOM）；
+// - 依赖宿主全局样式（如 `.dm-empty-icon`、`.ant-empty-description`）代替子应用内锚点化迁移。

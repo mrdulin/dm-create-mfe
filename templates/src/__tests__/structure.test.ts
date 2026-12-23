@@ -20,6 +20,12 @@ describe("样式隔离与全局配置护栏", () => {
     expect(readSource("src/App.tsx")).toContain('className="{{mfName}}"');
   });
 
+  it("锚点变量文件提供局部类与全局类两个锚点 mixin", () => {
+    const variables = readSource("src/variables.scss");
+    expect(variables).toContain("@mixin mfe-anchor {");
+    expect(variables).toContain("@mixin mfe-global-anchor {");
+  });
+
   it("样式文件中的 :global 与主题规则必须挂在锚点下", () => {
     const files = listScss(path.join(root, "src")).filter((file) => path.basename(file) !== "variables.scss");
     expect(files.length).toBeGreaterThan(0);
@@ -28,7 +34,11 @@ describe("样式隔离与全局配置护栏", () => {
       if (!/:global\b|html\[theme|(^|\n)\s*body\s*\{/.test(source)) continue;
       const relative = path.relative(root, file).split(path.sep).join("/");
       expect(source.includes('@use "@/variables" as *;'), `${relative} 需引入锚点变量`).toBe(true);
-      expect(source.includes("#{$mfe-anchor-class}"), `${relative} 的全局/主题规则需挂在锚点下`).toBe(true);
+      const anchoredByMixin = source.includes("@include mfe-anchor") || source.includes("@include mfe-global-anchor");
+      expect(
+        anchoredByMixin || source.includes("#{$mfe-anchor-class}"),
+        `${relative} 的全局/主题规则需使用锚点 mixin 或挂在锚点下`,
+      ).toBe(true);
       expect(/^\s*body\s*\{/m.test(source), `${relative} 不应直接包裹 body`).toBe(false);
     }
   });

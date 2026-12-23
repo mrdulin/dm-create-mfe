@@ -13,6 +13,9 @@ _Avoid_: 本地依赖、npm 包依赖、通过 bridge prop 注入 store/history
 **作用域锚点**：与 MF name 同名的根元素，限定 Tailwind utility 只在本子应用 DOM 子树内生效；SCSS 锚点类名统一放在 `src/variables.scss` 的 `$mfe-anchor-class`，其他样式文件 `@use` 引用，禁止硬编码或依赖宿主全局样式。
 _Avoid_: 样式前缀、全局 reset
 
+**锚点 mixin**：`src/variables.scss` 导出的两个 SCSS mixin：`mfe-anchor` 保持块内类名为 CSS Module 局部类，`mfe-global-anchor` 把块内类名按全局类处理；两者用于把样式块收进作用域锚点。
+_Avoid_: 作用域包装器、前缀函数
+
 **构建身份配置**：`rspack.config.js` 中的 `uniqueName`，由脚手架写入且不在运行时参数化，区分同一宿主下的不同子应用。`mfName` 是生成时的应用身份参数，`LOCAL_DEV_HOSTS` 是生成产物 `.env` 里的本地域名唯一来源，均不属于本条。
 _Avoid_: DEV_HOSTS、应用身份参数、应用配置
 
