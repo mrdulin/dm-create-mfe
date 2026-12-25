@@ -23,7 +23,7 @@
 
 入口 `src/global-ui-config.ts` 只保留 `anchorRef` / `getAnchorContainer`，禁止在模块顶层调用 `message.config` / `notification.config`：`@dm/dmui-v4` 是共享单例，全局 `maxCount` / `duration` / `getContainer` 会改写宿主与其他应用的配置，弹层容器由 `ConfigProvider.getPopupContainer` 控制。需要控制 message 时长时在调用级传 `duration`。
 
-模板基线 preset 为 `@d-matrix/mf-preset@0.9.5`（含 `RemoteCssGuardPlugin`）。迁移完成后除 `pnpm build` 外，还需执行 skill 的 `verify-style-isolation.mjs <子应用根目录>` 校验锚点隔离与全局配置禁令。
+模板基线 preset 为 `@d-matrix/mf-preset@0.11.1`（含 `RemoteCssGuardPlugin`、`react-dnd` / `react-dnd-html5-backend` 共享单例与转义 CSS Module 类名修复）。迁移完成后除 `pnpm build` 外，还需执行 skill 的 `verify-style-isolation.mjs <子应用根目录>` 校验锚点隔离与全局配置禁令。共享与状态型单例依赖（如 `react-dnd` / `react-dnd-html5-backend`）由 preset 共享基线统一提供，应用侧不在 `rspack.config.js` 自行声明 shared；业务代码实际 import 时仍按需安装，模板不预装业务包。
 
 ## 子应用路由
 
@@ -39,7 +39,7 @@ cp .env.example .env
 pnpm dev
 ```
 
-`pnpm dev` 启动独立页面（standalone 模式，保留 HTML 与全局样式）；`pnpm dev:remote` 启动宿主内嵌联调（remote 模式）；`pnpm build` 产出 remote 模式交付物。构建模式由 `@d-matrix/mf-preset@0.9.5` 要求，`rspack.config.js` 从 `MF_BUILD_MODE` 显式传参。`dev` / `dev:remote` 通过 `NODE_TLS_REJECT_UNAUTHORIZED=0` 放行宿主自签证书，仅作用于本地联调进程。
+`pnpm dev` 启动独立页面（standalone 模式，保留 HTML 与全局样式）；`pnpm dev:remote` 启动宿主内嵌联调（remote 模式）；`pnpm build` 产出 remote 模式交付物。构建模式由 `@d-matrix/mf-preset@0.11.1` 要求，`rspack.config.js` 从 `MF_BUILD_MODE` 显式传参。`dev` / `dev:remote` 通过 `NODE_TLS_REJECT_UNAUTHORIZED=0` 放行宿主自签证书，仅作用于本地联调进程。
 
 本地开发证书由项目外的共享配置一次性生成并分发：在共享证书目录执行 `npx mf sync:cert --env-file <shared-env> --from <shared-dir> --to <本仓库>`，证书写入本仓库 `certs/<域名>.key/.crt`；`rspack serve` 必须读到证书才能启动，缺失会直接报错。各应用仓库不各自执行 `gen:cert`（`gen:cert` script 仅为兼容保留）。把域名解析到 `127.0.0.1` 并让浏览器信任同一份共享证书。必须先 `cp .env.example .env`（`.env` 已 gitignore，工厂只读取它、不读 `.env.example`）。本地域名、端口与环境变量见 `.env.example`；`CONFIG_ENV` 取 `dev` / `qa` / `uat` / `prod`。
 

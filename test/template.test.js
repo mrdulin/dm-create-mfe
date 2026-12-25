@@ -104,7 +104,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'react-router-dom': '5.1.2',
     '@types/react-router-dom': '5.1.2',
     'redux': '4.1.1',
-    '@d-matrix/mf-preset': '0.9.5',
+    '@d-matrix/mf-preset': '0.11.1',
     '@rspack/cli': '1.7.12',
     '@rspack/core': '1.7.12',
     '@testing-library/jest-dom': '5.17.0',
@@ -145,8 +145,8 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.match(templateStructureTest, /@include mfe-(?:global-)?anchor/);
   assert.match(templateStructureTest, /message\|notification/);
   const lockfile = fs.readFileSync(path.join(target, 'pnpm-lock.yaml'), 'utf8');
-  assert.match(lockfile, /@d-matrix\/mf-preset':\n\s+specifier: 0\.9\.5/);
-  assert.equal(lockfile.includes('mf-preset@0.9.3'), false, '锁文件不应残留 0.9.3');
+  assert.match(lockfile, /@d-matrix\/mf-preset':\n\s+specifier: 0\.11\.1/);
+  assert.equal(lockfile.includes('mf-preset@0.9.5'), false, '锁文件不应残留 0.9.5');
 
   assert.match(app, /history=\{history\}/);
   // AppProps 只保留业务参数；store/injectReducer/history 直连 expose，不经 Bridge props 注入
