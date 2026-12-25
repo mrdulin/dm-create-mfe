@@ -125,7 +125,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.equal(pkg.scripts.dev, 'cross-env MF_BUILD_MODE=standalone NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
   assert.equal(pkg.scripts['dev:remote'], 'cross-env MF_BUILD_MODE=remote NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
   assert.equal(pkg.scripts.build, 'cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack build');
-  assert.equal(pkg.scripts['gen:cert'], 'mf gen:cert');
+  assert.equal(pkg.scripts['gen:cert'], undefined, '模板不应提供 gen:cert npm script，证书只在项目外共享证书目录用 preset CLI 生成');
 
   const app = fs.readFileSync(path.join(target, 'src', 'App.tsx'), 'utf8');
   assert.equal(app.includes('from "antd"'), false);
@@ -162,6 +162,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.equal((page.match(/<Link/g) || []).length >= 2, true);
   const readme = fs.readFileSync(path.join(target, 'README.md'), 'utf8');
   assert.equal(readme.includes('零路由'), false);
+  assert.equal(readme.includes('仅为兼容保留'), false, '模板 README 不应保留 gen:cert npm script 的兼容说明');
   assert.match(readme, /updateTab/);
   const context = fs.readFileSync(path.join(target, 'CONTEXT.md'), 'utf8');
   assert.match(context, /子应用路由/);

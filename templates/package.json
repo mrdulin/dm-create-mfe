@@ -13,8 +13,7 @@
     "rewrite-env": "node main/dist/postbuild.js",
     "type-check": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vitest run --passWithNoTests",
-    "gen:cert": "mf gen:cert"
+    "test:run": "vitest run --passWithNoTests"
   },
   "volta": {
     "node": "18.20.8",
