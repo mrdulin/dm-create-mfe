@@ -1,5 +1,11 @@
 # @d-matrix/create-mfe
 
+## 0.4.8
+
+### Patch Changes
+
+- a56f93d: 模板 `@d-matrix/mf-preset` 升级到 `0.12.2`（修复 `dev:remote` 下 `postbuild.js` 拷贝触发 `ENOENT`），并同步模板依赖、锁文件、版本断言与 README 基线说明。
+
 ## 0.4.7
 
 ### Patch Changes
