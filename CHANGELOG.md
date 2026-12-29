@@ -1,5 +1,11 @@
 # @d-matrix/create-mfe
 
+## 0.4.9
+
+### Patch Changes
+
+- 模板新增 `gen:cert`（`mf gen:cert --if-empty`）与根 `.env` 自动生成：脚手架生成项目时直接写一份与 `.env.example` 同内容的 `.env`，证书优先复制共享证书目录的 `certs/`，仅在 `certs/` 为空时执行一次 `pnpm gen:cert` 首次生成后再把 `certs/` 复制给其他项目复用；模板 `@d-matrix/mf-preset` 升级到 `0.12.3`（含 `--if-empty`），同步更新 README、CONTEXT、ADR 0006 与测试。
+
 ## 0.4.8
 
 ### Patch Changes

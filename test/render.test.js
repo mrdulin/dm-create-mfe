@@ -45,3 +45,24 @@ test('复制模板时替换文件名与内容中的占位符', () => {
     'export const name = "Demo";'
   );
 });
+
+test('模板根 .env.example 会同时生成 .env 副本，且不覆盖其他文件生成规则', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'create-mfe-render-env-'));
+  const templateRoot = path.join(root, 'templates');
+  const targetRoot = path.join(root, 'target');
+  fs.mkdirSync(templateRoot, { recursive: true });
+  fs.mkdirSync(targetRoot);
+  const envExample = "CONFIG_ENV=dev\nLOCAL_DEV_HOSTS='{\"dev\":\"local.demo.test\"}'\n";
+  fs.writeFileSync(path.join(templateRoot, '.env.example'), envExample);
+  fs.mkdirSync(path.join(templateRoot, 'nested'), { recursive: true });
+  fs.writeFileSync(path.join(templateRoot, 'nested', '.env.example'), 'NESTED');
+
+  copyTemplate(templateRoot, targetRoot, { projectName: 'dm-mfe-demo' });
+
+  assert.equal(fs.readFileSync(path.join(targetRoot, '.env.example'), 'utf8'), envExample);
+  assert.equal(fs.readFileSync(path.join(targetRoot, '.env'), 'utf8'), envExample);
+  assert.equal(fs.readFileSync(path.join(targetRoot, 'nested', '.env.example'), 'utf8'), 'NESTED');
+  assert.equal(fs.existsSync(path.join(targetRoot, 'nested', '.env')), false, '仅模板根 .env.example 生成 .env');
+
+  fs.rmSync(root, { recursive: true, force: true });
+});

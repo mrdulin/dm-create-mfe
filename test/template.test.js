@@ -28,6 +28,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'README.md',
     'CONTEXT.md',
     '.env.example',
+    '.env',
     '.npmrc',
     '.gitignore',
     'scripts/node18-file-polyfill.cjs',
@@ -104,7 +105,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'react-router-dom': '5.1.2',
     '@types/react-router-dom': '5.1.2',
     'redux': '4.1.1',
-    '@d-matrix/mf-preset': '0.12.2',
+    '@d-matrix/mf-preset': '0.12.3',
     '@rspack/cli': '1.7.12',
     '@rspack/core': '1.7.12',
     '@testing-library/jest-dom': '5.17.0',
@@ -125,7 +126,12 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.equal(pkg.scripts.dev, 'cross-env MF_BUILD_MODE=standalone NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
   assert.equal(pkg.scripts['dev:remote'], 'cross-env MF_BUILD_MODE=remote NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve');
   assert.equal(pkg.scripts.build, 'cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack build');
-  assert.equal(pkg.scripts['gen:cert'], undefined, '模板不应提供 gen:cert npm script，证书只在项目外共享证书目录用 preset CLI 生成');
+  assert.equal(pkg.scripts['gen:cert'], 'mf gen:cert --if-empty', '模板 gen:cert 只在 certs/ 为空时首次生成');
+  assert.equal(
+    fs.readFileSync(path.join(target, '.env'), 'utf8'),
+    fs.readFileSync(path.join(target, '.env.example'), 'utf8'),
+    '生成的 .env 应与 .env.example 内容一致',
+  );
 
   const app = fs.readFileSync(path.join(target, 'src', 'App.tsx'), 'utf8');
   assert.equal(app.includes('from "antd"'), false);
@@ -145,8 +151,8 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.match(templateStructureTest, /@include mfe-(?:global-)?anchor/);
   assert.match(templateStructureTest, /message\|notification/);
   const lockfile = fs.readFileSync(path.join(target, 'pnpm-lock.yaml'), 'utf8');
-  assert.match(lockfile, /@d-matrix\/mf-preset':\n\s+specifier: 0\.12\.2/);
-  assert.equal(lockfile.includes('mf-preset@0.12.1'), false, '锁文件不应残留 0.12.1');
+  assert.match(lockfile, /@d-matrix\/mf-preset':\n\s+specifier: 0\.12\.3/);
+  assert.equal(lockfile.includes('mf-preset@0.12.2'), false, '锁文件不应残留 0.12.2');
 
   assert.match(app, /history=\{history\}/);
   // AppProps 只保留业务参数；store/injectReducer/history 直连 expose，不经 Bridge props 注入
@@ -162,7 +168,10 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.equal((page.match(/<Link/g) || []).length >= 2, true);
   const readme = fs.readFileSync(path.join(target, 'README.md'), 'utf8');
   assert.equal(readme.includes('零路由'), false);
-  assert.equal(readme.includes('仅为兼容保留'), false, '模板 README 不应保留 gen:cert npm script 的兼容说明');
+  assert.equal(readme.includes('仅为兼容保留'), false);
+  assert.match(readme, /pnpm gen:cert/);
+  assert.match(readme, /--if-empty/);
+  assert.match(readme, /复制.*certs\//);
   assert.match(readme, /updateTab/);
   const context = fs.readFileSync(path.join(target, 'CONTEXT.md'), 'utf8');
   assert.match(context, /子应用路由/);

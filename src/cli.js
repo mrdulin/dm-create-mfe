@@ -143,6 +143,7 @@ async function run(argv = process.argv.slice(2)) {
     console.log('');
     console.log(`  cd ${params.projectName}`);
     if (!args.install) console.log('  pnpm install');
+    console.log('  pnpm gen:cert  # 仅 certs/ 为空时执行一次；已有共享证书请直接复制 certs/ 目录');
     console.log('  pnpm dev');
   } catch (error) {
     prompts.cancel(error.message);

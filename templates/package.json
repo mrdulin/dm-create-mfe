@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "cross-env MF_BUILD_MODE=standalone NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve",
     "dev:remote": "cross-env MF_BUILD_MODE=remote NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack serve",
+    "gen:cert": "mf gen:cert --if-empty",
     "build": "cross-env MF_BUILD_MODE=remote NODE_OPTIONS=--require=./scripts/node18-file-polyfill.cjs rspack build",
     "rewrite-env": "node main/dist/postbuild.js",
     "type-check": "tsc --noEmit",
@@ -32,7 +33,7 @@
     "redux": "4.1.1"
   },
   "devDependencies": {
-    "@d-matrix/mf-preset": "0.12.2",
+    "@d-matrix/mf-preset": "0.12.3",
     "@rspack/cli": "1.7.12",
     "@rspack/core": "1.7.12",
     "@testing-library/jest-dom": "5.17.0",

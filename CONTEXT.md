@@ -39,3 +39,6 @@ _Avoid_: 预留依赖、可选依赖
 
 **锚点 mixin**：模板 `src/variables.scss` 内的两个 SCSS mixin：`mfe-anchor` 保持块内类名为 CSS Module 局部类，`mfe-global-anchor` 把块内类名按全局类处理；用于把样式块收进子应用锚点作用域。
 _Avoid_: 作用域包装器、前缀函数
+
+**首次证书生成**：产物 `certs/` 没有任何 `.crt`/`.key` 时执行一次 `pnpm gen:cert`（`mf gen:cert --if-empty`）生成一套证书；已有共享证书时改为把共享证书目录的 `certs/` 复制进产物，生成后再把 `certs/` 复制给其他项目复用。
+_Avoid_: 每个项目各自生成证书、重复执行 gen:cert
