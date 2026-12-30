@@ -1,5 +1,7 @@
 import React from "react";
-import "tailwindcss/tailwind.css";
+// remote 构建会排除 tailwindcss/tailwind.css（宿主已提供全局样式）。
+// 只引入 utilities，让 tailwind.config.js 的 important 锚点生效，且不重复注入 base/preflight。
+import "tailwindcss/utilities.css";
 import { ConfigProvider as DmuiConfigProvider } from "@dm/dmui-v4";
 import { Provider } from "react-redux";
 // antdV4 保留仅为 dmui-v4 提供 antd 4 中文 locale，不引入 antd v3 的 ConfigProvider 与样式。

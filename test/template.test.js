@@ -136,6 +136,7 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   const app = fs.readFileSync(path.join(target, 'src', 'App.tsx'), 'utf8');
   assert.equal(app.includes('from "antd"'), false);
   assert.match(app, /antdV4\/lib\/locale-provider\/zh_CN/);
+  assert.match(app, /import "tailwindcss\/utilities\.css";/);
   const standalone = fs.readFileSync(path.join(target, 'src', 'standalone.tsx'), 'utf8');
   assert.equal(standalone.includes('antd/dist/antd.css'), false);
   const globalUiConfig = fs.readFileSync(path.join(target, 'src', 'global-ui-config.ts'), 'utf8');
