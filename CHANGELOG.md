@@ -1,5 +1,11 @@
 # @d-matrix/create-mfe
 
+## 0.4.11
+
+### Patch Changes
+
+- 829d1fb: README 只保留使用方法，模板维护与同步、发布、验证记录移至 docs/ 下；`files` 增加 `docs/*.md` 使 npm 页面上的文档链接有效
+
 ## 0.4.10
 
 ### Patch Changes
