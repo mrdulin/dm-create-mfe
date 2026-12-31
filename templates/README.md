@@ -23,7 +23,7 @@
 
 入口 `src/global-ui-config.ts` 只保留 `anchorRef` / `getAnchorContainer`，禁止在模块顶层调用 `message.config` / `notification.config`：`@dm/dmui-v4` 是共享单例，全局 `maxCount` / `duration` / `getContainer` 会改写宿主与其他应用的配置，弹层容器由 `ConfigProvider.getPopupContainer` 控制。需要控制 message 时长时在调用级传 `duration`。
 
-模板基线 preset 为 `@d-matrix/mf-preset@0.12.3`（在 `0.12.2` 基础上支持 `gen:cert --if-empty` 仅在空目录首次生成证书，以及 CLI 路径不加载构建依赖）。迁移完成后除 `pnpm build` 外，还需执行 skill 的 `verify-style-isolation.mjs <子应用根目录>` 校验锚点隔离与全局配置禁令。共享与状态型单例依赖（如 `react-dnd` / `react-dnd-html5-backend`）由 preset 共享基线统一提供，应用侧不在 `rspack.config.js` 自行声明 shared；业务代码实际 import 时仍按需安装，模板不预装业务包。
+模板基线 preset 为 `@d-matrix/mf-preset@0.13.0`（在 `0.12.3` 基础上将 `react-contexify` 纳入共享单例基线，修复宿主内嵌子应用右键菜单静默失效）。迁移完成后除 `pnpm build` 外，还需执行 skill 的 `verify-style-isolation.mjs <子应用根目录>` 校验锚点隔离与全局配置禁令。共享与状态型单例依赖（如 `react-dnd` / `react-dnd-html5-backend` / `react-contexify`）由 preset 共享基线统一提供，应用侧不在 `rspack.config.js` 自行声明 shared；业务代码实际 import 时仍按需安装，模板不预装业务包。
 
 ## 子应用路由
 
@@ -39,7 +39,7 @@ pnpm gen:cert   # 仅 certs/ 为空时首次执行；已有证书请跳过并直
 pnpm dev
 ```
 
-`pnpm dev` 启动独立页面（standalone 模式，保留 HTML 与全局样式）；`pnpm dev:remote` 启动宿主内嵌联调（remote 模式）；`pnpm build` 产出 remote 模式交付物。构建模式由 `@d-matrix/mf-preset@0.12.3` 要求，`rspack.config.js` 从 `MF_BUILD_MODE` 显式传参。`dev` / `dev:remote` 通过 `NODE_TLS_REJECT_UNAUTHORIZED=0` 放行宿主自签证书，仅作用于本地联调进程。
+`pnpm dev` 启动独立页面（standalone 模式，保留 HTML 与全局样式）；`pnpm dev:remote` 启动宿主内嵌联调（remote 模式）；`pnpm build` 产出 remote 模式交付物。构建模式由 `@d-matrix/mf-preset@0.13.0` 要求，`rspack.config.js` 从 `MF_BUILD_MODE` 显式传参。`dev` / `dev:remote` 通过 `NODE_TLS_REJECT_UNAUTHORIZED=0` 放行宿主自签证书，仅作用于本地联调进程。
 
 本地开发证书位于 `certs/<域名>.key/.crt`，`rspack serve` 必须读到证书才能启动，缺失会直接报错；`certs/` 已 gitignore，禁止提交。已有共享证书副本时直接把它复制到本仓库 `certs/`，不要执行 `pnpm gen:cert`；`certs/` 为空时执行一次 `pnpm gen:cert`（调用 `@d-matrix/mf-preset` 的 `mf gen:cert --if-empty`，目标目录已有任何 `.crt`/`.key` 即报错不覆盖）生成第一套证书，再把 `certs/` 复制给其他项目复用同一套证书。把域名解析到 `127.0.0.1` 并让浏览器信任该证书。`.env` 已由脚手架按 `.env.example` 生成（已 gitignore，丢失时手工复制 `.env.example`）；工厂只读取 `.env`、不读 `.env.example`。本地域名、端口与环境变量见 `.env.example`；`CONFIG_ENV` 取 `dev` / `qa` / `uat` / `prod`。
 
