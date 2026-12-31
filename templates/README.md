@@ -13,7 +13,7 @@
 
 `src/types/`、`src/hooks/`、`src/assets/` 是空目录，各有一个 `.gitkeep`，等待业务代码填充；`src/__tests__/structure.test.ts` 是生成即带的样式隔离/全局配置契约测试。迁移后的业务组件统一放 `src/components/`，不建 `views/` 或 `containers/`；测试文件（`*.test.ts(x)` / `*.spec.ts(x)`）统一放 `src/__tests__/`，`test-setup.ts` 留在 `src/`。
 
-`src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/index.html` 是入口骨架，保留其挂载契约（直连宿主 exposes `dmWebHost/common/store` 与 `dmWebHost/common/history` 取同一实例、MF name 与 Tailwind 作用域锚点同名）；`AppProps` 只声明业务入参（如 `pageType`/`type`/`id`），不接收 `store` / `injectReducer` / `history` 等工程依赖 prop。架构溯源见宿主 `docs/adr/README.md`（0062 → 0061 → 0060）与 `apps/main/src/modules/bond/routes/CONTEXT.md`。模板入口只使用 `@dm/dmui-v4` 与 antd 4 locale（`antdV4`），不预装 `antd` v3、不 import `antd`。
+`src/App.tsx`、`src/export-app.tsx`、`src/global-ui-config.ts`、`src/standalone.tsx`、`src/index.html` 是入口骨架，保留其挂载契约（直连宿主类型桶 `dmWebHost/common` 取 store/injectReducer/history 同一实例、`dmWebHost/components` 取 `HostRuntimeProvider`、MF name 与 Tailwind 作用域锚点同名）；`AppProps` 只声明业务入参（如 `pageType`/`type`/`id`），不接收 `store` / `injectReducer` / `history` 等工程依赖 prop。架构溯源见宿主 `docs/adr/README.md`（0062 → 0061 → 0060）与 `apps/main/src/modules/bond/routes/CONTEXT.md`。模板入口只使用 `@dm/dmui-v4` 与 antd 4 locale（`antdV4`），不预装 `antd` v3、不 import `antd`。
 
 业务代码迁移后若仍使用 `antd` v3 组件（如 `Table`），必须自行安装 `antd@3.25.0`，并在 `App.tsx` 的 dmui-v4 `ConfigProvider` **外层**补 antd v3 `ConfigProvider`（`antd/lib/locale-provider/zh_CN` + `renderEmpty={() => <Empty />}` + `getPopupContainer`）；dmui-v4 的 `ConfigProvider` 属于 antd v4 context，不会作用到 antd v3 组件，漏配的典型表现是表格空数据时显示 `No Data` 而不是「暂无数据」。同时把占位的 `src/components/antd/empty/index.tsx` 替换为宿主同款空态组件（图标 + 暂无数据），并迁移其图标与自包含主题样式。
 
@@ -27,7 +27,7 @@
 
 ## 子应用路由
 
-`src/Page.tsx` 默认带两个示例路由 `{{routeBase}}/example` 与 `{{routeBase}}/example/detail` 及两个 `<Link>`。生成时 `{{routeBase}}` 默认为 `/demo`，可用 `--route-base /bond/my-module` 覆盖；生成后按宿主完整路径修改。桥接与 standalone 模式都从 `dmWebHost/common/history` 取宿主同一份 history 单例（见宿主 ADR 0062），共用同一份 v5 Router 壳。示例中的 `<Link>` 只演示路由渲染；接入有 Tab 元数据的宿主页面时，跳转/菜单点击必须改成调用宿主暴露的 `dmWebHost/common/tab` 的 `updateTab`，否则地址栏会变但 Tab 路径不会同步。不要启用 `enableBridgeRouter`：宿主为 hash history，bridge 自动推导的 basename 与 `BrowserRouter` 的路径语义不匹配。
+`src/Page.tsx` 默认带两个示例路由 `{{routeBase}}/example` 与 `{{routeBase}}/example/detail` 及两个 `<Link>`。生成时 `{{routeBase}}` 默认为 `/demo`，可用 `--route-base /bond/my-module` 覆盖；生成后按宿主完整路径修改。桥接与 standalone 模式都从 `dmWebHost/common` 取宿主同一份 history 单例（见宿主 ADR 0062），共用同一份 v5 Router 壳。示例中的 `<Link>` 只演示路由渲染；接入有 Tab 元数据的宿主页面时，跳转/菜单点击必须改成调用宿主暴露的 `dmWebHost/common` 的 `updateTab`，否则地址栏会变但 Tab 路径不会同步。不要启用 `enableBridgeRouter`：宿主为 hash history，bridge 自动推导的 basename 与 `BrowserRouter` 的路径语义不匹配。
 
 `package.json` 只预装骨架可编译可构建所必需的依赖。`antdV4` 用于 dmui-v4 的中文 locale，`lodash-es` 用于补齐 dmui-v4 ESM 产物未声明的 import。业务代码用到 `echarts`、`ahooks`、`react-dnd`、`i18next` 等包时，由业务侧自行加到本仓库的 `dependencies` 并重新安装。
 

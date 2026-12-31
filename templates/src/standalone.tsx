@@ -11,7 +11,7 @@ const renderError = () => {
 
 const boot = async () => {
   try {
-    const { HostRuntimeProvider } = await import("dmWebHost/components/host-runtime/HostRuntimeProvider");
+    const { HostRuntimeProvider } = await import("dmWebHost/components");
     const { default: App } = await import("./App");
     ReactDOM.render(
       <HostRuntimeProvider>

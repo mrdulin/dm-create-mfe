@@ -12,8 +12,7 @@ import { ReducerKey } from "@/enums/reducerKey";
 import { reducer } from "@/store/reducer";
 import Page from "@/Page";
 import { anchorRef, getAnchorContainer } from "./global-ui-config";
-import { injectReducer, store } from "dmWebHost/common/store";
-import { history } from "dmWebHost/common/history";
+import { history, injectReducer, store } from "dmWebHost/common";
 
 /**
  * Bridge 与 standalone 共用的 App props：只有业务参数，无工程依赖 prop。

@@ -22,7 +22,7 @@ _Avoid_: DEV_HOSTS、应用身份参数、应用配置
 **本地域名唯一来源**：生成产物 `.env` 的 `LOCAL_DEV_HOSTS`，按 `CONFIG_ENV` 取 host；dev serve 的 host、remote URL 与本地证书文件名都从这里推导，未配置即报错，没有内置回落。证书优先复用共享证书目录（复制到 `certs/`），`certs/` 为空时可执行一次 `pnpm gen:cert` 首次生成。
 _Avoid_: DEV_HOSTS、个人覆盖、团队默认域名
 
-**宿主路由**：宿主拥有 URL 完整路径与 Tab 元数据；history 单例经 `dmWebHost/common/history` expose 直连获取。
+**宿主路由**：宿主拥有 URL 完整路径与 Tab 元数据；history 单例经 `dmWebHost/common` 类型桶 expose 直连获取。
 _Avoid_: 子应用改写宿主 URL 结构、basename 自动推导
 
 **子应用路由**：子应用用宿主 history 声明 `<Route>` 并选择渲染页面；路径是宿主完整路径。

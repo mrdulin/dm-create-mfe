@@ -50,9 +50,12 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
     'src/assets/.gitkeep',
     'src/__tests__/structure.test.ts',
     'src/__tests__/.gitkeep',
-    '@mf-types/dmWebHost/common/store.d.ts',
-    '@mf-types/dmWebHost/common/history.d.ts',
-    '@mf-types/dmWebHost/components/host-runtime/HostRuntimeProvider.d.ts',
+    'src/__mocks__/host-common.ts',
+    '@mf-types/dmWebHost/components.d.ts',
+    '@mf-types/dmWebHost/common.d.ts',
+    '@mf-types/dmWebHost/hooks.d.ts',
+    '@mf-types/dmWebHost/enums.d.ts',
+    '@mf-types/dmWebHost/store.d.ts',
   ];
   for (const file of expected) {
     assert.equal(fs.existsSync(path.join(target, file)), true, `缺少生成文件: ${file}`);
@@ -157,9 +160,14 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
 
   assert.match(app, /history=\{history\}/);
   // AppProps 只保留业务参数；store/injectReducer/history 直连 expose，不经 Bridge props 注入
-  assert.match(app, /import \{ injectReducer, store \} from "dmWebHost\/common\/store"/);
-  assert.match(app, /import \{ history \} from "dmWebHost\/common\/history"/);
+  assert.match(app, /import \{ history, injectReducer, store \} from "dmWebHost\/common"/);
+  assert.equal(app.includes("dmWebHost/common/"), false, "App 不得再引用已删除的逐文件 expose key");
   assert.match(app, /export type AppProps = Record<string, never>;/);
+  const exportApp = fs.readFileSync(path.join(target, 'src', 'export-app.tsx'), 'utf8');
+  assert.match(exportApp, /import \{ HostRuntimeProvider \} from "dmWebHost\/components"/);
+  assert.equal(exportApp.includes("dmWebHost/components/"), false, "export-app 不得再引用逐文件 expose key");
+  assert.match(standalone, /await import\("dmWebHost\/components"\)/);
+  assert.equal(standalone.includes("dmWebHost/components/"), false, "standalone 不得再引用逐文件 expose key");
   assert.match(standalone, /<App \/>/);
   assert.equal(standalone.includes("createHashHistory"), false);
   const page = fs.readFileSync(path.join(target, 'src', 'Page.tsx'), 'utf8');
@@ -188,6 +196,14 @@ test('真实模板生成后保留骨架文件且无占位符残留', () => {
   assert.match(emptyStyles, /@use "@\/variables" as \*;/);
   assert.match(emptyStyles, /@include mfe-global-anchor\s*\{/);
   const vitestConfig = fs.readFileSync(path.join(target, 'vitest.config.ts'), 'utf8');
+  const hostAlias = vitestConfig.match(/find:\s*\/\^dmWebHost\\\/\(([^)]+)\)\$\//);
+  assert.notEqual(hostAlias, null, 'vitest 必须为 5 个类型桶配置精确 alias');
+  assert.equal(hostAlias[1], 'components|common|hooks|enums|store');
+  assert.match(vitestConfig, /src\/__mocks__\/host-common\.ts/);
+  const hostStub = fs.readFileSync(path.join(target, 'src', '__mocks__', 'host-common.ts'), 'utf8');
+  assert.match(hostStub, /export const store/);
+  assert.match(hostStub, /export const history/);
+  assert.match(hostStub, /export const HostRuntimeProvider/);
   const scssAlias = vitestConfig.match(
     /\{\s*find:\s*\/(\^\.\*\\\.scss\$)\/,\s*replacement:\s*path\.resolve\(__dirname,\s*"([^"]+)"\)\s*\}/,
   );

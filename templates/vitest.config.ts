@@ -24,6 +24,11 @@ export default defineConfig({
         replacement: path.resolve(__dirname, "node_modules/react/jsx-runtime.js"),
       },
       { find: "@", replacement: path.resolve(__dirname, "src") },
+      // 宿主 MF 类型桶在测试环境不可解析，五个 dmWebHost/<type> 统一指向本地 stub；具体用例通过 vi.mock 覆写。
+      {
+        find: /^dmWebHost\/(components|common|hooks|enums|store)$/,
+        replacement: path.resolve(__dirname, "src/__mocks__/host-common.ts"),
+      },
       // 整段匹配 import 路径并指向绝对路径，否则组件测试 import .scss 时只替换后缀会解析失败。
       { find: /^.*\.scss$/, replacement: path.resolve(__dirname, "node_modules/identity-obj-proxy/src/index.js") },
     ],

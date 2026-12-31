@@ -1,6 +1,6 @@
 import React from "react";
 import { createBridgeComponent } from "@module-federation/bridge-react/base";
-import { HostRuntimeProvider } from "dmWebHost/components/host-runtime/HostRuntimeProvider";
+import { HostRuntimeProvider } from "dmWebHost/components";
 
 import App from "@/App";
 import type { AppProps } from "@/App";
